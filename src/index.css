@@ -49,18 +49,12 @@
 }
 
 :root {
-  /* Primary button. Default is navy with white text. ?btn=green on first load switches to the green pill. */
+  /* Primary buttons: navy fill, white text, 8px corners. */
   --btn-primary-bg: #2A4B84;
   --btn-primary-fg: #ffffff;
   --btn-primary-radius: 8px;
   /* Height of the public crisis help strip, including the iPhone safe area. */
   --public-help-strip-height: calc(2.75rem + env(safe-area-inset-top, 0px));
-}
-
-html[data-btn="green"] {
-  --btn-primary-bg: #6ED043;
-  --btn-primary-fg: #14181F;
-  --btn-primary-radius: 9999px;
 }
 
 html {
