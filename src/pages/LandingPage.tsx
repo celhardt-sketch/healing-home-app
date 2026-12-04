@@ -109,26 +109,26 @@ export default function LandingPage() {
     <div className="page-shell">
       {/* Nav */}
       <nav className="bg-white/90 backdrop-blur-sm border-b border-hairline sticky top-[var(--public-help-strip-height)] z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto" />
-            <div>
-              <p className="text-lg font-bold text-slate-blue leading-tight font-heading">
+        <div className="container mx-auto flex items-center justify-between gap-2 px-2.5 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
+            <div className="min-w-0">
+              <p className="font-heading text-[15px] font-bold leading-tight text-slate-blue sm:text-lg">
                 The Healing Home Approach
               </p>
-              <p className="text-[13px] leading-5 text-muted">by Elhardt Family Wellness</p>
+              <p className="text-xs leading-4 text-muted sm:text-[13px] sm:leading-5">by Elhardt Family Wellness</p>
             </div>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
             <button
               onClick={() => navigate('/disclaimer')}
-              className="text-sm font-medium text-charcoal hover:text-slate-blue transition-colors"
+              className="inline-flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm font-medium text-charcoal transition-colors hover:text-slate-blue sm:px-3"
             >
               Sign In
             </button>
             <button
               onClick={() => navigate('/disclaimer', { state: { register: true } })}
-              className="btn-primary px-4"
+              className="btn-primary shrink-0 whitespace-nowrap !px-2.5 !text-sm sm:!px-6 sm:!text-base"
             >
               Sign Up
             </button>
