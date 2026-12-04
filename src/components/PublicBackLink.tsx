@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { getAuthToken } from '../lib/authToken'
 
 /**
  * Back control for public safety pages. Signed-out visitors go home.
@@ -8,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
  */
 export default function PublicBackLink() {
   const { isAuthenticated, initializing } = useAuth()
-  const hasToken = typeof localStorage !== 'undefined' && !!localStorage.getItem('auth_token')
+  const hasToken = typeof localStorage !== 'undefined' && !!getAuthToken()
   const signedIn = isAuthenticated || initializing || hasToken
   const label = signedIn ? 'Back to dashboard' : 'Back'
 

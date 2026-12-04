@@ -4,6 +4,7 @@ import { Shield, Printer } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import PublicBackLink from '../components/PublicBackLink'
 import { useAuth } from '../contexts/AuthContext'
+import { getAuthToken } from '../lib/authToken'
 
 interface StateHotline {
   number: string
@@ -23,7 +24,7 @@ export default function MandatedReporterGuide() {
   const [stateCode, setStateCode] = useState<string>('VA')
   const hotline = STATE_HOTLINES[stateCode]
   const { isAuthenticated, initializing } = useAuth()
-  const signedIn = isAuthenticated || initializing || !!localStorage.getItem('auth_token')
+  const signedIn = isAuthenticated || initializing || !!getAuthToken()
 
   return (
     <div className="page-shell">

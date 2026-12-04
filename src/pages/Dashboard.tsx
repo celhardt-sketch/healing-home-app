@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
-  Shield, BookOpen, Heart, Users,
+  Shield, BookOpen, Heart, Users, UserPlus,
   AlertTriangle, Sparkles, TrendingUp,
   Settings, RefreshCw, Brain, FileText, Printer,
   ChevronDown,
@@ -13,6 +13,8 @@ import InstallAppModal from '../components/InstallAppModal'
 import GrowthSequence from '../components/GrowthSequence'
 import { CourseLinkList } from '../components/CourseLink'
 import IconTile, { type IconTone } from '../components/IconTile'
+import { useAuth } from '../contexts/AuthContext'
+import { fetchHousehold } from '../lib/household'
 
 interface DashboardCard {
   title: string
@@ -158,7 +160,10 @@ const dashboardSections: DashboardSection[] = [
 ]
 
 export default function Dashboard() {
+  const { subscription } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [inviteAllowed, setInviteAllowed] = useState<boolean | null>(null)
+  const canInvite = subscription.household_role !== 'co_caregiver' && inviteAllowed === true
   // Show the install card only after a successful Stripe payment (return from checkout).
   const [showInstall, setShowInstall] = useState(() => searchParams.get('subscription') === 'success')
   // Accordion: sections are collapsed on open; tapping one reveals its tools.
@@ -166,6 +171,23 @@ export default function Dashboard() {
 
   const toggleSection = (name: string) =>
     setOpenSection((current) => (current === name ? null : name))
+
+  // The account holder can invite one co-caregiver. Hide the shortcut for a
+  // co-caregiver, and when that one seat is already filled or pending.
+  useEffect(() => {
+    if (subscription.household_role === 'co_caregiver') return
+    let cancelled = false
+    fetchHousehold()
+      .then((summary) => {
+        if (!cancelled) setInviteAllowed(summary.role === 'owner' && summary.can_invite)
+      })
+      .catch(() => {
+        if (!cancelled) setInviteAllowed(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [subscription.household_role])
 
   // Strip the checkout query params so the card doesn't reappear on refresh.
   useEffect(() => {
@@ -206,6 +228,18 @@ export default function Dashboard() {
             className="h-24 w-24 shrink-0 object-contain md:h-40 md:w-40"
           />
         </div>
+
+        {canInvite && (
+          <div className="mb-8 max-w-3xl">
+            <Link to="/account#caregivers" className="btn-primary w-full sm:w-auto">
+              <UserPlus className="w-5 h-5" aria-hidden="true" />
+              Invite a caregiver
+            </Link>
+            <p className="text-sm text-muted mt-2">
+              Share child plans with one other adult in your home.
+            </p>
+          </div>
+        )}
 
         <GrowthSequence />
 

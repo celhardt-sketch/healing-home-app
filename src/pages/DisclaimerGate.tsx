@@ -19,6 +19,10 @@ export default function DisclaimerGate() {
   const [registerStep, setRegisterStep] = useState<'form' | 'terms'>('form')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  // Checked by default. Most caregivers use their own phone, and the app
+  // already kept them signed in for a week. The helper line tells them to
+  // uncheck on a shared device.
+  const [staySignedIn, setStaySignedIn] = useState(true)
 
   const [checks, setChecks] = useState({
     psychoeducational: false,
@@ -48,7 +52,7 @@ export default function DisclaimerGate() {
     setError('')
     setLoading(true)
 
-    const result = await signIn(email, password)
+    const result = await signIn(email, password, staySignedIn)
     setLoading(false)
 
     if (result.ok) {
@@ -180,6 +184,21 @@ export default function DisclaimerGate() {
                 </div>
               )}
             </div>
+            {!isRegister && (
+              <label htmlFor="stay-signed-in" className="flex items-start gap-3 min-h-11 cursor-pointer">
+                <input
+                  id="stay-signed-in"
+                  type="checkbox"
+                  checked={staySignedIn}
+                  onChange={(e) => setStaySignedIn(e.target.checked)}
+                  className="mt-1 h-6 w-6 shrink-0 rounded border-hairline accent-slate-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-blue"
+                />
+                <span className="min-h-11">
+                  <span className="block text-sm font-medium text-charcoal">Stay signed in on this device</span>
+                  <span className="block text-xs text-charcoal-70 mt-0.5">Uncheck on a shared device.</span>
+                </span>
+              </label>
+            )}
             <button
               type="submit"
               disabled={loading}

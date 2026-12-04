@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Users, Bell, Video, Mail, Webhook, FileText, BookOpen, Printer, Heart, Plus, Trash2, Edit2, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { getAuthToken } from '../lib/authToken'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -21,7 +22,7 @@ const tabs: { id: Tab; label: string; icon: typeof Heart }[] = [
 ]
 
 function getToken() {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 async function apiGet(path: string) {
@@ -79,7 +80,7 @@ export default function AdminDashboard() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
 
   useEffect(() => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) {
       navigate('/disclaimer')
       return

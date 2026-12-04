@@ -11,10 +11,16 @@ from typing import Optional, List
 from datetime import date, datetime, timedelta, timezone
 
 from .auth import (
+    access_token_seconds,
     create_token,
     decode_token,
+    end_user_sessions,
     generate_salt,
     hash_password,
+    issue_refresh_token,
+    refresh_token_is_current,
+    revoke_refresh_token,
+    rotate_refresh_token,
     verify_password,
 )
 from .backup import create_backup, list_backups, verify_backup
@@ -205,11 +211,16 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+    # When true, also issue a refresh token so the device can stay signed in.
+    remember: bool = False
 
 
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
+    # Sent by the device that is changing the password, so that device can
+    # stay signed in while every other session ends.
+    refresh_token: Optional[str] = None
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -224,6 +235,23 @@ class ResetPasswordRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    refresh_token: Optional[str] = None
+    expires_in: Optional[int] = None
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: Optional[str] = None
+
+
+class PasswordChangedResponse(BaseModel):
+    message: str
+    access_token: str
+    token_type: str = "bearer"
+    refresh_token: Optional[str] = None
 
 
 class UserResponse(BaseModel):
@@ -249,6 +277,28 @@ def get_current_user(authorization: str = Header(...)) -> dict:
         payload = decode_token(token)
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
+
+    try:
+        user_id = int(payload["sub"])
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT token_version FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    if not row:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    # Tokens from before token_version existed have no tv claim. Those match
+    # version 0, so a current 7-day login keeps working until it expires.
+    try:
+        token_version = int(payload.get("tv", 0))
+    except (TypeError, ValueError):
+        token_version = 0
+    if token_version != int(row["token_version"] or 0):
+        raise HTTPException(status_code=401, detail="Session ended. Please sign in again.")
 
     return payload
 
@@ -377,7 +427,7 @@ def login(body: LoginRequest) -> TokenResponse:
         email = body.email.strip().lower()
         with get_db() as conn:
             user = conn.execute(
-                "SELECT id, email, password_hash, salt FROM users WHERE email = ? COLLATE NOCASE",
+                "SELECT id, email, password_hash, salt, token_version FROM users WHERE email = ? COLLATE NOCASE",
                 (email,),
             ).fetchone()
 
@@ -387,12 +437,51 @@ def login(body: LoginRequest) -> TokenResponse:
         if not verify_password(body.password, user["salt"], user["password_hash"]):
             raise HTTPException(status_code=401, detail="Invalid email or password")
 
-        token = create_token(user["id"], user["email"])
-        return TokenResponse(access_token=token)
+        version = int(user["token_version"] or 0)
+        refresh = None
+        if body.remember:
+            with get_db() as conn:
+                refresh = issue_refresh_token(conn, user["id"])
+                conn.commit()
+        token = create_token(user["id"], user["email"], version)
+        return TokenResponse(
+            access_token=token,
+            refresh_token=refresh,
+            expires_in=access_token_seconds(),
+        )
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Login error: {str(e)}")
+
+
+@app.post("/api/auth/refresh", response_model=TokenResponse)
+def refresh_session(body: RefreshRequest) -> TokenResponse:
+    """Trade a still-valid refresh token for a new access token.
+
+    Each use also replaces the refresh token and starts its 90 days over,
+    so someone who keeps opening the app stays signed in.
+    """
+    try:
+        access, refresh = rotate_refresh_token(body.refresh_token)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Session ended. Please sign in again.")
+    return TokenResponse(
+        access_token=access,
+        refresh_token=refresh,
+        expires_in=access_token_seconds(),
+    )
+
+
+@app.post("/api/auth/logout", response_model=MessageResponse)
+def logout(body: LogoutRequest) -> MessageResponse:
+    """Sign out this device. Revokes its refresh token when one is sent.
+
+    Does not require a live access token, so an expired session can still
+    be revoked. Other devices are left as they are.
+    """
+    revoke_refresh_token(body.refresh_token)
+    return MessageResponse(message="Signed out")
 
 
 # --- Protected endpoints (require auth) ---
@@ -414,11 +503,15 @@ def get_profile(current_user: dict = Depends(get_current_user)) -> UserResponse:
     return UserResponse(id=user["id"], name=user["name"], email=user["email"])
 
 
-@app.post("/api/me/change-password", response_model=MessageResponse)
+@app.post("/api/me/change-password", response_model=PasswordChangedResponse)
 def change_password(
     body: ChangePasswordRequest, current_user: dict = Depends(get_current_user)
-) -> MessageResponse:
-    """Change the current user's password. Requires the current password."""
+) -> PasswordChangedResponse:
+    """Change the current user's password. Requires the current password.
+
+    Every other session ends. This device stays signed in, and keeps a
+    long session when it sends its current refresh token.
+    """
     if len(body.new_password) < 8:
         raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
 
@@ -432,14 +525,21 @@ def change_password(
         if not verify_password(body.current_password, user["salt"], user["password_hash"]):
             raise HTTPException(status_code=401, detail="Current password is incorrect")
 
+        keep_long_session = refresh_token_is_current(conn, user_id, body.refresh_token)
         salt = generate_salt()
         password_hash = hash_password(body.new_password, salt)
         conn.execute(
             "UPDATE users SET password_hash = ?, salt = ? WHERE id = ?",
             (password_hash, salt, user_id),
         )
+        version = end_user_sessions(conn, user_id)
+        new_refresh = issue_refresh_token(conn, user_id) if keep_long_session else None
         conn.commit()
-    return MessageResponse(message="Password updated")
+    return PasswordChangedResponse(
+        message="Password updated",
+        access_token=create_token(user_id, current_user["email"], version),
+        refresh_token=new_refresh,
+    )
 
 
 def _hash_reset_token(token: str) -> str:
@@ -505,6 +605,7 @@ def reset_password(body: ResetPasswordRequest) -> MessageResponse:
             "UPDATE users SET password_hash = ?, salt = ? WHERE id = ?",
             (password_hash, salt, row["user_id"]),
         )
+        end_user_sessions(conn, row["user_id"])
         conn.execute("UPDATE password_resets SET used = 1 WHERE id = ?", (row["id"],))
         conn.commit()
 
@@ -782,13 +883,15 @@ def admin_reset_password(email: str, current_user: dict = Depends(require_admin)
     salt = generate_salt()
     password_hash = hash_password(temporary_password, salt)
     with get_db() as conn:
-        result = conn.execute(
-            "UPDATE users SET password_hash = ?, salt = ? WHERE email = ?",
-            (password_hash, salt, email),
+        user = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        conn.execute(
+            "UPDATE users SET password_hash = ?, salt = ? WHERE id = ?",
+            (password_hash, salt, user["id"]),
         )
+        end_user_sessions(conn, user["id"])
         conn.commit()
-    if result.rowcount == 0:
-        raise HTTPException(status_code=404, detail="User not found")
     return {
         "message": f"Password reset for {email}",
         "temporary_password": temporary_password,
@@ -828,7 +931,7 @@ def delete_user(user_id: int, current_user: dict = Depends(require_admin)) -> Me
 
         # Remove the user's owned data first, then the account itself.
         delete_household_rows_for_user(conn, user_id)
-        for table in ("gratitude_journal", "regulation_plans", "growth_moments", "password_resets"):
+        for table in ("gratitude_journal", "regulation_plans", "growth_moments", "password_resets", "refresh_tokens"):
             conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
         conn.commit()

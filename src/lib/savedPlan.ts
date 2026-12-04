@@ -1,3 +1,5 @@
+import { getAuthToken } from './authToken'
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 export const SAVED_ITEM_TYPES = [
@@ -120,11 +122,11 @@ function mergeSavedItems(raw: unknown, next: SavedItems): Record<string, unknown
 }
 
 export function hasAuthToken(): boolean {
-  return Boolean(localStorage.getItem('auth_token'))
+  return Boolean(getAuthToken())
 }
 
 function token(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 export async function listRegulationPlans(): Promise<RegulationPlanRecord[]> {

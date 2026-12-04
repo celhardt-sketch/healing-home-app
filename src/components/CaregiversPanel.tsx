@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Check, Copy, UserPlus, Users } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -20,6 +21,7 @@ function formatWhen(iso: string): string {
 
 export default function CaregiversPanel() {
   const { checkSubscription } = useAuth()
+  const { hash } = useLocation()
   const [summary, setSummary] = useState<HouseholdSummary | null>(null)
   const [loadError, setLoadError] = useState('')
   const [email, setEmail] = useState('')
@@ -39,6 +41,14 @@ export default function CaregiversPanel() {
       setLoadError(err instanceof Error ? err.message : 'Could not load caregivers.')
     }
   }, [])
+
+  useEffect(() => {
+    if (hash !== '#caregivers') return
+    const scroll = () => document.getElementById('caregivers')?.scrollIntoView({ block: 'start' })
+    scroll()
+    const id = window.setTimeout(scroll, 0)
+    return () => window.clearTimeout(id)
+  }, [hash])
 
   useEffect(() => {
     let cancelled = false
@@ -138,7 +148,7 @@ export default function CaregiversPanel() {
   const coCaregiver = summary?.people.find((person) => person.role === 'co_caregiver')
 
   return (
-    <section aria-labelledby="caregivers-heading" className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6">
+    <section id="caregivers" aria-labelledby="caregivers-heading" className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-6 scroll-mt-6">
       <h2 id="caregivers-heading" className="text-lg font-bold font-heading text-charcoal flex items-center gap-2 mb-2">
         <Users className="w-5 h-5 text-slate-blue" aria-hidden="true" />
         Caregivers

@@ -54,6 +54,19 @@ export default defineConfig({
         clientsClaim: true,
         // Cache Google Fonts (Playfair Display + Inter) at runtime
         runtimeCaching: [
+          // Sign-in, refresh, and sign-out must never be served from the cache.
+          // A cached auth response could sign someone in as a previous person
+          // or keep a token that a password reset already ended.
+          {
+            urlPattern: /\/api\/auth\//i,
+            handler: 'NetworkOnly',
+            method: 'GET',
+          },
+          {
+            urlPattern: /\/api\/auth\//i,
+            handler: 'NetworkOnly',
+            method: 'POST',
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
