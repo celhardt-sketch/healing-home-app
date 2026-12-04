@@ -16,6 +16,7 @@ def seed_all_content() -> None:
     _seed_articles()
     _reseed_articles_v2()
     _reseed_articles_v3_no_emdash()
+    _reseed_articles_v4_reshape()
     _seed_crisis_steps()
     _seed_try_again_steps()
     _seed_pages()
@@ -85,6 +86,50 @@ def _reseed_articles_v3_no_emdash() -> None:
                     a["content"], a["summary"], a["key_takeaways"],
                     a["further_reading"], existing["id"],
                 ),
+            )
+        conn.commit()
+
+
+_RESHAPE_PHRASES = (
+    ("Why this rewires the brain over time", "Why this can help reshape the brain over time"),
+    ("begin to rewire the brain", "begin to reshape the brain"),
+)
+
+
+def _reseed_articles_v4_reshape() -> None:
+    """Replace stored 'rewire' phrases with 'reshape'.
+
+    Editing the seed files does not touch articles already in the database.
+    This updates only those exact phrases, and only on rows that still contain
+    them, so other admin edits stay as they are.
+    """
+    fields = ("content", "summary", "key_takeaways", "further_reading")
+    with get_db() as conn:
+        pending = conn.execute(
+            "SELECT COUNT(*) AS c FROM articles "
+            "WHERE content LIKE '%rewire%' OR summary LIKE '%rewire%' "
+            "OR key_takeaways LIKE '%rewire%' OR further_reading LIKE '%rewire%'"
+        ).fetchone()
+        if pending["c"] == 0:
+            return
+        rows = conn.execute(
+            "SELECT id, content, summary, key_takeaways, further_reading FROM articles"
+        ).fetchall()
+        for row in rows:
+            changed: dict[str, str] = {}
+            for field in fields:
+                original = row[field] or ""
+                updated = original
+                for old, new in _RESHAPE_PHRASES:
+                    updated = updated.replace(old, new)
+                if updated != original:
+                    changed[field] = updated
+            if not changed:
+                continue
+            assignments = ", ".join(f"{name} = ?" for name in changed)
+            conn.execute(
+                f"UPDATE articles SET {assignments} WHERE id = ?",
+                [*changed.values(), row["id"]],
             )
         conn.commit()
 
@@ -1209,7 +1254,7 @@ def _seed_articles() -> None:
     articles = [
         {
             "title": 'Regulation Before Reason: Why Logic Fails in Crisis',
-            "content": 'If you have ever tried to reason with a child in the middle of a meltdown, you already know: logic does not land when the nervous system is on fire.\nOne of the foundational principles of the Healing Home Approach is this: regulation must come before reason.\nWhen a child escalates into fight, flight, or freeze, their brain shifts into survival mode. The amygdala becomes highly active, stress hormones surge, and the prefrontal cortex—the part of the brain responsible for reasoning, empathy, and problem-solving—goes offline.\nThis is not defiance.It is biology.\nIn that moment, asking questions like:\n"Why did you do that?"\n"What were you thinking?"\n"You know better than this."\nwill not produce insight. The thinking brain is not fully available.\nWhat does work?\nFirst, stabilize the nervous system.\nLower your voice.Reduce your words.Increase your predictability.Create physical safety.\nYour goal in crisis is not teaching. It is containment.\nThis does not mean ignoring behavior. It means sequencing correctly.\nStep 1: RegulationStep 2: ReasonStep 3: Repair\nWhen we skip regulation and jump straight to correction, we escalate the stress response further. The child feels attacked or unsafe. Their body pushes harder into fight or flight.\nWhen we regulate first, we communicate safety.\nAnd safety is what reopens the thinking brain.\nRegulation may look like:\nSitting nearby without lecturing\nOffering structured choices\nRemoving the audience\nGuiding breathing\nProviding movement\nFirmly blocking unsafe behavior without emotional intensity\nOnce the nervous system settles, the child can reflect. That is when learning becomes possible.\nThis sequencing protects both attachment and growth. It reduces shame while still allowing accountability.\nOver time, repeated experiences of:\nEscalation → Safe containment → Calm reflection → Repair\nbegin to rewire the brain.\nThis is neuroplasticity in action.\nChildren who have experienced trauma often learned that escalation brought attention, control, or protection. When we consistently respond with calm structure instead of chaos, we teach the nervous system a new pattern.\nRegulation first is not permissive parenting. It is strategic parenting.\nAnd it works.',
+            "content": 'If you have ever tried to reason with a child in the middle of a meltdown, you already know: logic does not land when the nervous system is on fire.\nOne of the foundational principles of the Healing Home Approach is this: regulation must come before reason.\nWhen a child escalates into fight, flight, or freeze, their brain shifts into survival mode. The amygdala becomes highly active, stress hormones surge, and the prefrontal cortex—the part of the brain responsible for reasoning, empathy, and problem-solving—goes offline.\nThis is not defiance.It is biology.\nIn that moment, asking questions like:\n"Why did you do that?"\n"What were you thinking?"\n"You know better than this."\nwill not produce insight. The thinking brain is not fully available.\nWhat does work?\nFirst, stabilize the nervous system.\nLower your voice.Reduce your words.Increase your predictability.Create physical safety.\nYour goal in crisis is not teaching. It is containment.\nThis does not mean ignoring behavior. It means sequencing correctly.\nStep 1: RegulationStep 2: ReasonStep 3: Repair\nWhen we skip regulation and jump straight to correction, we escalate the stress response further. The child feels attacked or unsafe. Their body pushes harder into fight or flight.\nWhen we regulate first, we communicate safety.\nAnd safety is what reopens the thinking brain.\nRegulation may look like:\nSitting nearby without lecturing\nOffering structured choices\nRemoving the audience\nGuiding breathing\nProviding movement\nFirmly blocking unsafe behavior without emotional intensity\nOnce the nervous system settles, the child can reflect. That is when learning becomes possible.\nThis sequencing protects both attachment and growth. It reduces shame while still allowing accountability.\nOver time, repeated experiences of:\nEscalation → Safe containment → Calm reflection → Repair\nbegin to reshape the brain.\nThis is neuroplasticity in action.\nChildren who have experienced trauma often learned that escalation brought attention, control, or protection. When we consistently respond with calm structure instead of chaos, we teach the nervous system a new pattern.\nRegulation first is not permissive parenting. It is strategic parenting.\nAnd it works.',
             "summary": 'One of the foundational principles of the Healing Home Approach: regulation must come before reason. When a child escalates, the thinking brain goes offline. Learn the correct sequencing of regulation, reason, and repair.',
             "category": 'Regulation & Brain',
             "age_group": "All Ages",

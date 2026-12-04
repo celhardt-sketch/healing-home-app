@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen, ChevronRight, Info, Search, Clock } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import GrowthSequence from '../components/GrowthSequence'
-import CourseLink from '../components/CourseLink'
+import CourseLink, { KeepLearningCallout } from '../components/CourseLink'
 import PageHeader from '../components/PageHeader'
 import IconTile from '../components/IconTile'
 import { CATEGORY_ART } from '../lib/categoryArt'
@@ -147,6 +147,8 @@ export default function LearningLibrary() {
           <p className="text-sm text-charcoal-80 leading-relaxed">{collectionDisclaimer}</p>
           <p className="text-[13px] leading-5 text-muted mt-3">{copyrightLine}</p>
         </div>
+
+        <KeepLearningCallout className="mt-8" />
       </main>
 
       <SafetyFooter />

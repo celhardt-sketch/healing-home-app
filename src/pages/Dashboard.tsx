@@ -11,7 +11,7 @@ import Navbar from '../components/Navbar'
 import SafetyFooter from '../components/SafetyFooter'
 import InstallAppModal from '../components/InstallAppModal'
 import GrowthSequence from '../components/GrowthSequence'
-import { CourseLinkList } from '../components/CourseLink'
+import { CourseLinkList, KeepLearningCallout } from '../components/CourseLink'
 import IconTile, { type IconTone } from '../components/IconTile'
 import { useAuth } from '../contexts/AuthContext'
 import { fetchHousehold } from '../lib/household'
@@ -287,6 +287,8 @@ export default function Dashboard() {
             )
           })}
         </div>
+
+        <KeepLearningCallout className="mb-6" />
 
         <CourseLinkList />
 

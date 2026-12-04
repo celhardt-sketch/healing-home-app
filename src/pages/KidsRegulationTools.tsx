@@ -1,18 +1,44 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Info } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import PageHeader from '../components/PageHeader'
 import SaveToPlanButton from '../components/SaveToPlanButton'
 import { slugify } from '../lib/learning'
 import { kidsVideos } from '../lib/kidsVideos'
+import {
+  adminVideoMatchesAge,
+  bySortOrder,
+  fetchActiveVideos,
+  mediaUrl,
+  videoPlacement,
+  youtubeEmbedUrl,
+  youtubeWatchUrl,
+  type AdminVideoRow,
+} from '../lib/adminMedia'
 
 const ageFilters = ['All ages', 'Ages 3\u20137', 'Ages 5\u201310', 'Ages 7+']
 
+function videoText(video: AdminVideoRow): string {
+  return (video.description || '').trim() || (video.why_it_helps || '').trim() || 'A short video to try together.'
+}
+
 export default function KidsRegulationTools() {
   const [ageFilter, setAgeFilter] = useState('All ages')
+  const [adminVideos, setAdminVideos] = useState<AdminVideoRow[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    fetchActiveVideos().then((rows) => {
+      if (!cancelled) setAdminVideos(rows)
+    })
+    return () => { cancelled = true }
+  }, [])
 
   const visibleVideos =
     ageFilter === 'All ages' ? kidsVideos : kidsVideos.filter((v) => v.ageTag === ageFilter)
+  const visibleAdmin = bySortOrder(adminVideos).filter(
+    (video) => videoPlacement(video.section) === 'kids' && adminVideoMatchesAge(video.age_group, ageFilter),
+  )
 
   return (
     <div className="page-shell">
@@ -97,6 +123,79 @@ export default function KidsRegulationTools() {
                 />
               </div>
             </div>
+            )
+          })}
+          {visibleAdmin.map((video) => {
+            const slug = `admin-${video.id}`
+            const embedUrl = youtubeEmbedUrl(video.youtube_url)
+            const watchUrl = youtubeWatchUrl(video.youtube_url)
+            const fileUrl = embedUrl ? '' : mediaUrl(video.file_url)
+            const creditName = (video.creator_name || '').trim() || (embedUrl ? 'YouTube' : 'this app')
+            const ageTag = (video.age_group || '').trim() || 'All ages'
+            return (
+              <div key={slug} id={slug} className="surface-card overflow-hidden">
+                <div className="aspect-video bg-black">
+                  {embedUrl ? (
+                    <iframe
+                      src={embedUrl}
+                      title={`Play ${video.title} video`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full"
+                    />
+                  ) : fileUrl ? (
+                    <video
+                      controls
+                      playsInline
+                      src={fileUrl}
+                      title={`Play ${video.title} video`}
+                      className="w-full h-full"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center p-4">
+                      <p className="text-sm text-white text-center">This video is not ready to play yet.</p>
+                    </div>
+                  )}
+                </div>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3 mb-1">
+                    <h3 className="text-lg font-bold font-heading text-charcoal">{video.title}</h3>
+                    <span className="text-xs bg-navy-tint text-slate-blue px-2 py-1 rounded-full shrink-0">{ageTag}</span>
+                  </div>
+                  <p className="text-sm text-charcoal-80 leading-relaxed mb-2">{videoText(video)}</p>
+                  <p className="text-sm text-muted">
+                    Video from{' '}
+                    {watchUrl ? (
+                      <a
+                        href={watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-slate-blue underline"
+                      >
+                        {creditName}
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-slate-blue">{creditName}</span>
+                    )}
+                    {embedUrl ? ' on YouTube.' : '.'}
+                  </p>
+                  {(video.creator_name || '').trim() && (
+                    <p className="text-[13px] leading-5 text-muted mt-1">Source: {video.creator_name}</p>
+                  )}
+                  {(video.medically_reviewed_by || '').trim() && (
+                    <p className="text-[13px] leading-5 text-muted mt-1">Reviewed by {video.medically_reviewed_by}.</p>
+                  )}
+                  <SaveToPlanButton
+                    className="btn-primary mt-4 w-full"
+                    item={{
+                      type: 'regulationTools',
+                      id: slug,
+                      title: video.title,
+                      route: `/kids-regulation#${slug}`,
+                    }}
+                  />
+                </div>
+              </div>
             )
           })}
         </div>

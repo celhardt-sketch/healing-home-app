@@ -1,5 +1,5 @@
 import { ExternalLink } from 'lucide-react'
-import { COURSES, LOGIN_NOTE, type CourseKey } from '../lib/courses'
+import { COURSE_SITE, COURSES, LOGIN_NOTE, type CourseKey } from '../lib/courses'
 
 export default function CourseLink({
   course,
@@ -35,6 +35,24 @@ const dashboardCourses: { course: CourseKey; note: string }[] = [
   { course: 'core', note: 'For the Learning Library.' },
   { course: 'changing', note: 'For Caregiver Support.' },
 ]
+
+export function KeepLearningCallout({ className = '' }: { className?: string }) {
+  return (
+    <aside className={`surface-card p-6 max-w-3xl ${className}`}>
+      <p className="text-charcoal-80 leading-relaxed mb-4">Go deeper with our self-paced courses.</p>
+      <a
+        href={COURSE_SITE}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn-primary"
+      >
+        Keep Learning
+        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </aside>
+  )
+}
 
 export function CourseLinkList() {
   return (
