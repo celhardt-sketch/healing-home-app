@@ -1,4 +1,4 @@
-const COURSE_SITE = 'https://learn.elhardtfamilywellness.com'
+export const COURSE_SITE = 'https://learn.elhardtfamilywellness.com'
 
 export const LOGIN_NOTE = 'The app and the courses use separate logins.'
 

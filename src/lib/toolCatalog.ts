@@ -1,6 +1,7 @@
 import { GROWTH_STEPS } from './growthSequence'
 import { kidsVideos } from './kidsVideos'
 import { groupByCategory, slugify, type Article } from './learning'
+import { bySortOrder, fetchActivePrintables, fetchActiveVideos, videoPlacement } from './adminMedia'
 import { printables } from './printables'
 import { techniques } from './regulateMeTools'
 import { DEFAULT_TRY_AGAIN_STEPS, parseTryAgainSections, type TryAgainSection } from './tryAgainSteps'
@@ -141,6 +142,36 @@ async function buildCatalog(): Promise<CatalogItem[]> {
       route: `/printables#printable-${printable.id}`,
       category: printable.category,
       keywords: `${printable.ageRange} ${printable.description}`,
+    })
+  }
+
+  const [adminPrintables, adminVideos] = await Promise.all([
+    fetchActivePrintables(),
+    fetchActiveVideos(),
+  ])
+
+  for (const video of bySortOrder(adminVideos)) {
+    if (videoPlacement(video.section) !== 'kids') continue
+    const id = `admin-${video.id}`
+    items.push({
+      type: 'regulationTools',
+      id,
+      title: video.title,
+      route: `/kids-regulation#${id}`,
+      category: video.category || 'Kids regulation tools',
+      keywords: `${video.age_group || ''} ${video.description || ''} ${video.creator_name || ''}`,
+    })
+  }
+
+  for (const printable of bySortOrder(adminPrintables)) {
+    const id = `admin-${printable.id}`
+    items.push({
+      type: 'printables',
+      id,
+      title: printable.title,
+      route: `/printables#printable-${id}`,
+      category: printable.category || 'Printables',
+      keywords: `${printable.age_group || ''} ${printable.description || ''}`,
     })
   }
 

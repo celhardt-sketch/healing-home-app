@@ -71,18 +71,18 @@ Webhooks, Pre-Auth, Notifications. **Not every tab changes what users see.** Ver
 | Learning Library articles (`/learning/...`) | DB `articles` | Admin → Learning |
 | Try Again tool steps (`/try-again`) | DB `page_content` page `try_again_steps` | Admin → Pages → Try Again Tool Steps |
 | User access, admins, password resets, deleting users | DB `users` | Admin → Users / Pre-Auth |
-| Printables Vault list (`/printables`) | hardcoded `printables` array in `src/pages/PrintablesVault.tsx` + PDFs in `public/printables/` | **Code change** |
-| Kids regulation videos (`/kids-regulation`) | hardcoded array in `src/pages/KidsRegulationTools.tsx` | **Code change** |
-| Caregiver Support videos, articles, self-care lists | hardcoded arrays in `src/pages/CaregiverSupport.tsx` | **Code change** |
+| Printables Vault list (`/printables`) | Built-in list in `src/lib/printables.ts` plus active rows in DB `printables` | Built-in PDFs are a code change. Extra printables: Admin → Printables (check Active and upload a file) |
+| Kids regulation videos (`/kids-regulation`) | Built-in list in `src/lib/kidsVideos.ts` plus active DB `videos` whose section is Kids Regulation, or blank | Extra videos: Admin → Videos. Check Active. Section Kids Regulation (or leave it blank) |
+| Caregiver Support videos | Built-in list in `src/pages/CaregiverSupport.tsx` plus active DB `videos` whose section is Caregiver Regulation. Articles and self-care lists stay hardcoded | Extra videos: Admin → Videos, section Caregiver Regulation. Articles and lists are a code change |
 | Landing, Dashboard, Regulate Me, Safety, Privacy, Terms, Mandated Reporter text | hardcoded JSX in the matching `src/pages/*.tsx` | **Code change** |
 | Script category / age filter lists | `defaultCategories` / `ageGroups` in `src/pages/ScriptsLibrary.tsx` | **Code change** |
 | Learning category names/descriptions | `CATEGORY_META` in `src/lib/learning.ts` (new category names still appear automatically) | Code change only to reorder/describe |
 | Colors, fonts | `src/index.css` `@theme` | **Code change** |
 
-The admin **Printables**, **Videos** and **Notifications** tabs, and the **Pages** entries for Landing, Dashboard, Crisis,
+The admin **Notifications** tab, and the **Pages** entries for Landing, Dashboard, Crisis,
 Caregiver, Learning, Kids Tools and Crisis De-escalation Steps, save to the database but **no page reads
 them** (Notifications are stored and counted, but nothing shows or sends them to users). Editing them changes nothing visible. Say so instead of sending Courtney there. Wiring a page to read
-them is a code change.
+them is a code change. Printables and Videos do show up: active printables on `/printables`, and active videos on `/kids-regulation` or Caregiver Support depending on the Section field.
 
 Editing `backend/app/seed.py` does **not** change production content: seeds only fill empty tables (or run a
 named, versioned re-seed once). Live content is whatever is in the production DB, edited through `/admin`.

@@ -128,7 +128,7 @@ export const learningCategories: LearningCategory[] = [
           },
           {
             "type": "h3",
-            "text": "Why this rewires the brain over time"
+            "text": "Why this can help reshape the brain over time"
           },
           {
             "type": "p",

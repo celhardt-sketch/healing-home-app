@@ -4,6 +4,16 @@ import { ArrowLeft, Heart, Play, BookOpen, Coffee, Moon, Shield, ChevronDown, Ch
 import SafetyFooter from '../components/SafetyFooter'
 import CourseLink from '../components/CourseLink'
 import { getAuthToken } from '../lib/authToken'
+import {
+  bySortOrder,
+  fetchActiveVideos,
+  formatDuration,
+  mediaUrl,
+  videoPlacement,
+  youtubeEmbedUrl,
+  youtubeWatchUrl,
+  type AdminVideoRow,
+} from '../lib/adminMedia'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -309,6 +319,17 @@ export default function CaregiverSupport() {
   const [saved, setSaved] = useState<string | null>(null)
   const [journalOpen, setJournalOpen] = useState(false)
   const [expandedPast, setExpandedPast] = useState<number | null>(null)
+  const [adminVideos, setAdminVideos] = useState<AdminVideoRow[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    fetchActiveVideos().then((rows) => {
+      if (!cancelled) setAdminVideos(rows)
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  const caregiverVideos = bySortOrder(adminVideos).filter((video) => videoPlacement(video.section) === 'caregiver')
 
   useEffect(() => {
     const token = getToken()
@@ -475,6 +496,73 @@ export default function CaregiverSupport() {
                   )}
                 </div>
               ))}
+              {caregiverVideos.map((video) => {
+                const key = `admin-${video.id}`
+                const embedUrl = youtubeEmbedUrl(video.youtube_url)
+                const watchUrl = youtubeWatchUrl(video.youtube_url)
+                const fileUrl = embedUrl ? '' : mediaUrl(video.file_url)
+                const creditName = (video.creator_name || '').trim() || (embedUrl ? 'YouTube' : 'this app')
+                const duration = formatDuration(video.duration_seconds)
+                const caption = (video.description || '').trim() || (video.why_it_helps || '').trim() || 'A short video you can pause or stop anytime.'
+                const open = expandedVideo === key
+                return (
+                  <div key={key} id={key} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+                    <button
+                      onClick={() => setExpandedVideo(open ? null : key)}
+                      className="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-growth-green/10 rounded-lg flex items-center justify-center">
+                          <Play className="w-5 h-5 text-green-deep" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-charcoal">{video.title}</h4>
+                          <span className="text-xs text-charcoal-70">
+                            {duration ? <>{duration} &middot; </> : null}
+                            {creditName}
+                          </span>
+                        </div>
+                      </div>
+                      {open
+                        ? <ChevronUp className="w-5 h-5 text-charcoal-70" />
+                        : <ChevronDown className="w-5 h-5 text-charcoal-70" />
+                      }
+                    </button>
+                    {open && (
+                      <div className="border-t border-gray-100 px-5 pb-5 pt-3 space-y-4">
+                        <p className="text-sm text-charcoal-80 italic leading-relaxed">{caption}</p>
+                        <div className="rounded-lg overflow-hidden">
+                          {embedUrl ? (
+                            <iframe
+                              src={embedUrl}
+                              title={video.title}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="w-full aspect-video"
+                            />
+                          ) : fileUrl ? (
+                            <video controls playsInline src={fileUrl} title={video.title} className="w-full aspect-video bg-black" />
+                          ) : (
+                            <p className="text-sm text-charcoal-80">This video is not ready to play yet.</p>
+                          )}
+                        </div>
+                        <p className="text-xs text-charcoal-70">
+                          Source:{' '}
+                          {watchUrl ? (
+                            <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-blue underline">
+                              {creditName}
+                            </a>
+                          ) : creditName}
+                          {embedUrl ? ' on YouTube' : ''}
+                        </p>
+                        {(video.medically_reviewed_by || '').trim() && (
+                          <p className="text-xs text-charcoal-70">Reviewed by {video.medically_reviewed_by}.</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
 
@@ -791,7 +879,7 @@ export default function CaregiverSupport() {
               }
             </button>
             <p className="text-sm text-charcoal-80 mb-4">
-              Gratitude rewires your brain toward hope. Save your entries and revisit them whenever you need a reminder of the good.
+              Gratitude can help reshape how your brain notices good moments. Save your entries and revisit them whenever you need a reminder of the good.
             </p>
 
             {journalOpen && (
