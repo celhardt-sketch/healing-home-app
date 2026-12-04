@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Heart, Play, BookOpen, Coffee, Moon, Shield, ChevronDown, ChevronUp, Phone, AlertTriangle, Pen, Save, Calendar, Trash2, Check } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import CourseLink from '../components/CourseLink'
+import { getAuthToken } from '../lib/authToken'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function getToken(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 const regulationVideos = [

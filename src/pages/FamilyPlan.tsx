@@ -10,6 +10,7 @@ import DataNoticeGate from '../components/DataNoticeGate'
 import CourseLink from '../components/CourseLink'
 import FindToolToAdd from '../components/FindToolToAdd'
 import CaregiversPanel from '../components/CaregiversPanel'
+import { getAuthToken } from '../lib/authToken'
 import {
   emptySavedItems,
   normalizeSavedItems,
@@ -25,7 +26,7 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function getToken(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 // --- Section definitions ---

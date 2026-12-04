@@ -7,6 +7,8 @@ import {
   type SavedItemType,
 } from './savedPlan'
 
+import { getAuthToken } from './authToken'
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 export interface LearningPlanItem {
@@ -18,7 +20,7 @@ export interface LearningPlanItem {
 }
 
 function authToken(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 export function toLearningItem(entry: unknown): LearningPlanItem | null {

@@ -1,3 +1,5 @@
+import { getAuthToken } from './authToken'
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 export interface HouseholdPerson {
@@ -30,7 +32,7 @@ export interface InvitePreview {
 }
 
 function token(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 async function readError(res: Response, fallback: string): Promise<string> {

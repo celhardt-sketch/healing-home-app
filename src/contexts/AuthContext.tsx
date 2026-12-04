@@ -1,4 +1,13 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+import {
+  accessTokenNeedsRenewal,
+  clearAuthSession,
+  getAuthToken,
+  getRefreshToken,
+  hasStoredSession,
+  refreshSession,
+  saveAuthSession,
+} from '../lib/authToken'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -29,7 +38,7 @@ interface AuthContextType {
   initializing: boolean
   subscription: SubscriptionInfo
   disclaimerAccepted: boolean
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>
+  signIn: (email: string, password: string, remember?: boolean) => Promise<{ ok: boolean; error?: string }>
   register: (firstName: string, lastName: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>
   signOut: () => void
   acceptDisclaimer: () => void
@@ -59,20 +68,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return localStorage.getItem('disclaimerAccepted') === 'true'
   })
   const [initializing, setInitializing] = useState<boolean>(
-    () => localStorage.getItem('auth_token') !== null
+    () => hasStoredSession()
   )
 
-  // On mount, restore session from stored token
+  // On open, restore the session. A stay-signed-in device renews quietly
+  // when the access token is near expiry or already expired.
   useEffect(() => {
-    const token = localStorage.getItem('auth_token')
-    // initializing starts false when there is no token, so only the
-    // authenticated path needs to flip it once the profile resolves.
-    if (token) {
+    let cancelled = false
+    async function restore() {
+      if (!hasStoredSession()) {
+        setInitializing(false)
+        return
+      }
+      let token = getAuthToken()
+      if (getRefreshToken() && accessTokenNeedsRenewal(token)) {
+        const renewed = await refreshSession()
+        if (renewed.ok) token = renewed.token
+        else token = getAuthToken()
+      }
+      if (cancelled) return
+      if (!token) {
+        setInitializing(false)
+        return
+      }
       const sessionId = new URLSearchParams(window.location.search).get('session_id')
-      fetchProfile(token)
-        .then(() => (sessionId ? confirmCheckoutWithToken(token, sessionId) : undefined))
-        .finally(() => setInitializing(false))
+      try {
+        await fetchProfile(token)
+        if (sessionId) await confirmCheckoutWithToken(getAuthToken() || token, sessionId)
+      } finally {
+        if (!cancelled) setInitializing(false)
+      }
     }
+    void restore()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // A home-screen app can stay in memory for days. Renew when it is opened again.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      const token = getAuthToken()
+      if (!getRefreshToken() || !accessTokenNeedsRenewal(token)) return
+      void refreshSession()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
   // Verify a completed Stripe checkout directly, so access does not depend on
@@ -102,18 +144,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function fetchProfile(token: string): Promise<void> {
+  async function fetchProfile(token: string, allowRefresh = true): Promise<void> {
     try {
       const res = await fetch(`${API_URL}/api/me`, {
         headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
       })
       if (res.ok) {
         const data = await res.json()
         setUser(data)
         // Resolve subscription/access before callers navigate into guarded routes
-        await checkSubscriptionWithToken(token)
-      } else {
-        localStorage.removeItem('auth_token')
+        await checkSubscriptionWithToken(getAuthToken() || token)
+        return
+      }
+      if (res.status === 401 && allowRefresh && getRefreshToken()) {
+        const renewed = await refreshSession()
+        if (renewed.ok && renewed.token !== token) {
+          await fetchProfile(renewed.token, false)
+          return
+        }
+        if (!renewed.ok && renewed.reason === 'offline') return
+      }
+      if (res.status === 401) {
+        clearAuthSession()
+        localStorage.removeItem('subscription_access')
+        localStorage.removeItem('subscription_status')
+        setUser(null)
+        setSubscription({ status: 'none', has_access: false })
       }
     } catch {
       // Network error — app continues to work offline
@@ -139,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const checkSubscription = async () => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (token) {
       await checkSubscriptionWithToken(token)
     }
@@ -184,8 +241,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     currentPassword: string,
     newPassword: string
   ): Promise<{ ok: boolean; error?: string }> => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) return { ok: false, error: 'You must be signed in' }
+    const hadLocalToken = localStorage.getItem('auth_token') !== null
+    const refresh = getRefreshToken()
     try {
       const res = await fetch(`${API_URL}/api/me/change-password`, {
         method: 'POST',
@@ -193,9 +252,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+        cache: 'no-store',
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+          ...(refresh ? { refresh_token: refresh } : {}),
+        }),
       })
-      if (res.ok) return { ok: true }
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}))
+        if (typeof data.access_token === 'string') {
+          const nextRefresh = typeof data.refresh_token === 'string' ? data.refresh_token : null
+          saveAuthSession(data.access_token, nextRefresh, Boolean(nextRefresh) || hadLocalToken)
+        }
+        return { ok: true }
+      }
       const err = await res.json()
       return { ok: false, error: err.detail || 'Could not change password' }
     } catch {
@@ -204,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const createCheckoutSession = async (planId?: string): Promise<{ url: string | null; alreadySubscribed: boolean; error?: string }> => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) return { url: null, alreadySubscribed: false }
 
     try {
@@ -238,7 +309,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const openBillingPortal = async (): Promise<{ url: string | null; error?: string }> => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) return { url: null, error: 'You must be signed in' }
 
     try {
@@ -270,7 +341,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const cancelSubscription = async (): Promise<{ ok: boolean; error?: string }> => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) return { ok: false, error: 'You must be signed in' }
     try {
       const res = await fetch(`${API_URL}/api/subscription/cancel`, {
@@ -289,7 +360,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const resumeSubscription = async (): Promise<{ ok: boolean; error?: string }> => {
-    const token = localStorage.getItem('auth_token')
+    const token = getAuthToken()
     if (!token) return { ok: false, error: 'You must be signed in' }
     try {
       const res = await fetch(`${API_URL}/api/subscription/resume`, {
@@ -307,16 +378,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signIn = async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+  const signIn = async (email: string, password: string, remember = true): Promise<{ ok: boolean; error?: string }> => {
     try {
       const res = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        cache: 'no-store',
+        body: JSON.stringify({ email, password, remember }),
       })
       if (res.ok) {
         const data = await res.json()
-        localStorage.setItem('auth_token', data.access_token)
+        const refresh = typeof data.refresh_token === 'string' ? data.refresh_token : null
+        // A server that does not know about refresh tokens yet still returns
+        // an access token. Keep that in localStorage when they asked to stay.
+        if (remember && refresh) saveAuthSession(data.access_token, refresh, true)
+        else if (remember) saveAuthSession(data.access_token, null, true)
+        else saveAuthSession(data.access_token, null, false)
         await fetchProfile(data.access_token)
         return { ok: true }
       }
@@ -332,11 +409,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({ first_name: firstName, last_name: lastName, email, password }),
       })
       if (res.ok) {
         const data = await res.json()
-        localStorage.setItem('auth_token', data.access_token)
+        saveAuthSession(data.access_token, null, true)
         await fetchProfile(data.access_token)
         return { ok: true }
       }
@@ -348,11 +426,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signOut = () => {
-    localStorage.removeItem('auth_token')
+    const refresh = getRefreshToken()
+    clearAuthSession()
     localStorage.removeItem('subscription_access')
     localStorage.removeItem('subscription_status')
     setUser(null)
     setSubscription({ status: 'none', has_access: false })
+    if (!refresh) return
+    void fetch(`${API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      keepalive: true,
+      body: JSON.stringify({ refresh_token: refresh }),
+    }).catch(() => {
+      // This device is already signed out locally.
+    })
   }
 
   const acceptDisclaimer = () => {

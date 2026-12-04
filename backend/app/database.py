@@ -25,6 +25,7 @@ def init_db() -> None:
             subscription_plan TEXT,
             subscription_trial_ends_at TEXT,
             trial_used INTEGER DEFAULT 0,
+            token_version INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT (datetime('now')),
             updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
@@ -60,6 +61,23 @@ def init_db() -> None:
         )
     """)
 
+    # Long-lived "stay signed in" sessions. Only a hash of each token is stored.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS refresh_tokens (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            token_hash TEXT NOT NULL UNIQUE,
+            expires_at TEXT NOT NULL,
+            revoked INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user
+        ON refresh_tokens(user_id)
+    """)
+
     conn.commit()
     conn.close()
 
@@ -82,6 +100,8 @@ def _migrate_add_columns(conn: sqlite3.Connection) -> None:
         ("subscription_plan", "TEXT"),
         ("subscription_trial_ends_at", "TEXT"),
         ("trial_used", "INTEGER DEFAULT 0"),
+        # Bumped when a password changes so older access tokens stop working.
+        ("token_version", "INTEGER NOT NULL DEFAULT 0"),
     ]
     for col_name, col_type in new_cols:
         if col_name not in existing_cols:

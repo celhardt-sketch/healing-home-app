@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, TrendingUp, Plus, Star, Calendar, Trash2, BarChart3 } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
+import { getAuthToken } from '../lib/authToken'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function getToken(): string {
-  return localStorage.getItem('auth_token') || ''
+  return getAuthToken() || ''
 }
 
 interface GrowthMoment {
