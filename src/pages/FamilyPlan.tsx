@@ -9,6 +9,7 @@ import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
 import CourseLink from '../components/CourseLink'
 import FindToolToAdd from '../components/FindToolToAdd'
+import CaregiversPanel from '../components/CaregiversPanel'
 import {
   emptySavedItems,
   normalizeSavedItems,
@@ -648,7 +649,7 @@ export default function FamilyPlan() {
                 <p className="text-sm text-[#B23A32] mb-3" role="alert">{itemMessage.text}</p>
               )}
               {SAVED_ITEM_TYPES.every((type) => (plan.saved_items[type] || []).length === 0) ? (
-                <p className="text-sm text-charcoal-70">Nothing saved yet. Search above, or use Save to my child&rsquo;s plan on a tool.</p>
+                <p className="text-sm text-charcoal-70">Nothing saved yet. Search above, or use Save to a plan on a tool.</p>
               ) : (
                 SAVED_ITEM_TYPES.map((type) => {
                   const items = plan.saved_items[type] || []
@@ -736,11 +737,11 @@ export default function FamilyPlan() {
       </div>
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-        <DataNoticeGate featureKey="family_plan" title="My Family Plan">
+        <DataNoticeGate featureKey="family_plan_shared" title="My Family Plan">
         {/* Page intro */}
         <div className="text-center mb-4">
           <p className="text-charcoal-80 text-sm leading-relaxed">
-            Personalized shortcuts for each child and caregiver in your home
+            Child regulation plans are shared with your co-caregiver. Your gratitude journal, growth moments, and My Learning Plan stay private to this login.
           </p>
         </div>
 
@@ -748,7 +749,7 @@ export default function FamilyPlan() {
 
         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 text-xs text-charcoal-70 leading-relaxed">
           <p>
-            Profiles are organizational tools only, not assessments. No profile data is used for diagnosis, prediction, or shared externally. This system reduces cognitive load, not replaces professional judgment.
+            Profiles are organizational tools only, not assessments. No profile data is used for diagnosis or prediction. A co-caregiver you invite can view and edit these child plans. They are not shared outside your household. This system reduces cognitive load, not replaces professional judgment.
           </p>
         </div>
 
@@ -760,6 +761,8 @@ export default function FamilyPlan() {
             </p>
           </div>
         </div>
+
+        <CaregiversPanel />
 
         {showForm && editing ? (
           renderEditForm()

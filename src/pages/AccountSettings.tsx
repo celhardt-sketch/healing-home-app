@@ -5,12 +5,15 @@ import { useAuth } from '../contexts/AuthContext'
 import SafetyFooter from '../components/SafetyFooter'
 import InstallAppModal from '../components/InstallAppModal'
 import { usePublicPlans, isClassicMonthly } from '../lib/plans'
+import CaregiversPanel from '../components/CaregiversPanel'
 
 export default function AccountSettings() {
   const { user, signOut, subscription, openBillingPortal, changePassword, cancelSubscription, resumeSubscription } = useAuth()
   const navigate = useNavigate()
   const plans = usePublicPlans()
   const classic = isClassicMonthly(plans)
+  const coCaregiver = subscription.household_role === 'co_caregiver'
+  const canManageBilling = !coCaregiver && subscription.can_manage_billing !== false
   const [showInstall, setShowInstall] = useState(false)
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
   const [subLoading, setSubLoading] = useState(false)
@@ -164,6 +167,8 @@ export default function AccountSettings() {
             </div>
           </div>
 
+          <CaregiversPanel />
+
           {/* Notifications */}
           <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
             <h3 className="font-bold text-charcoal flex items-center gap-2 mb-4">
@@ -240,7 +245,15 @@ export default function AccountSettings() {
                 </p>
               )}
 
-              {subscription.has_access && !subscription.is_admin && (
+              {coCaregiver && (
+                <p className="text-sm text-charcoal-80">
+                  {subscription.has_access
+                    ? "You have access through the account holder's subscription. Billing and cancellation stay with them. You are not billed separately."
+                    : "The account holder's subscription is not active, so this login does not have access right now. Billing stays with them. You can leave the household above if you need your own subscription."}
+                </p>
+              )}
+
+              {subscription.has_access && !subscription.is_admin && canManageBilling && (
                 <>
                   <button
                     disabled={subLoading}
@@ -303,7 +316,7 @@ export default function AccountSettings() {
                 </>
               )}
 
-              {!subscription.has_access && (
+              {!subscription.has_access && !coCaregiver && (
                 <Link
                   to="/access-gate"
                   className="block w-full bg-slate-blue text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-blue-dark transition-colors text-center"

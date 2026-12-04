@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, Plus, Search } from 'lucide-react'
 import { filterCatalog, loadToolCatalog, type CatalogItem } from '../lib/toolCatalog'
+import { saveItemToLearningPlan } from '../lib/learningPlan'
 import {
   SAVED_ITEM_TYPES,
   SAVED_TYPE_LABELS,
@@ -12,12 +13,13 @@ import {
 const PER_GROUP = 8
 
 interface FindToolToAddProps {
-  childName: string
   savedItems: SavedItems
   onSaved: () => void
+  childName?: string
+  target?: 'child' | 'learning'
 }
 
-export default function FindToolToAdd({ childName, savedItems, onSaved }: FindToolToAddProps) {
+export default function FindToolToAdd({ childName, savedItems, onSaved, target = 'child' }: FindToolToAddProps) {
   const inputId = useId()
   const hintId = `${inputId}-hint`
   const listId = `${inputId}-results`
@@ -66,12 +68,14 @@ export default function FindToolToAdd({ childName, savedItems, onSaved }: FindTo
     setAddingKey(key)
     setError(null)
     try {
-      await saveItemToPlan(childName, {
+      const next = {
         type: item.type,
         id: item.id,
         title: item.title,
         route: item.route,
-      })
+      }
+      if (target === 'learning') await saveItemToLearningPlan(next)
+      else await saveItemToPlan(childName || '', next)
       onSaved()
     } catch {
       setError('Could not add that tool. Please try again.')
@@ -97,7 +101,7 @@ export default function FindToolToAdd({ childName, savedItems, onSaved }: FindTo
         Find a tool to add
       </label>
       <p id={hintId} className="text-xs text-charcoal-70 mb-2">
-        Search by name, such as breath, bedtime, or repair. One tap adds it to {childName}&rsquo;s plan.
+        Search by name, such as breath, bedtime, or repair. One tap adds it to {target === 'learning' ? 'My Learning Plan' : `${childName}'s plan`}.
       </p>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-70" aria-hidden="true" />

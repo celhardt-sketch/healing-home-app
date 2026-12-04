@@ -80,6 +80,7 @@ export default function Navbar() {
               <Link to="/scripts" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Scripts Library</Link>
               <Link to="/learning" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Learning Library</Link>
               <Link to="/family-plan" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">My Family Plan</Link>
+              <Link to="/learning-plan" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">My Learning Plan</Link>
               <Link to="/account" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Account Settings</Link>
               <button onClick={() => { setShowInstall(true); setMenuOpen(false); }} className="block text-sm font-medium text-charcoal">
                 Install App

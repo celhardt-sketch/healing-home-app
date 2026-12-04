@@ -223,13 +223,13 @@ export default function GrowthTracker() {
       </div>
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
-        <DataNoticeGate featureKey="growth_tracker" title="Growth Tracker">
+        <DataNoticeGate featureKey="growth_tracker_private" title="Growth Tracker">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold font-heading text-charcoal mb-2">
             Celebrate Growth
           </h2>
           <p className="text-charcoal-80">
-            Log and celebrate your child's growth moments. Watch progress add up over time — every small step forward matters.
+            Log and celebrate your child&rsquo;s growth moments. Watch progress add up over time. Every small step forward matters. These moments stay private to this login, even if a co-caregiver can see your child plans.
           </p>
         </div>
 
