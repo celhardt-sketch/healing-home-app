@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen, ChevronRight, Info, Search, Clock } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import GrowthSequence from '../components/GrowthSequence'
+import CourseLink from '../components/CourseLink'
 import PageHeader from '../components/PageHeader'
 import IconTile from '../components/IconTile'
 import { CATEGORY_ART } from '../lib/categoryArt'
@@ -57,6 +58,8 @@ export default function LearningLibrary() {
         </div>
 
         <GrowthSequence />
+
+        <CourseLink course="core" note="The Learning Library sits alongside The Healing Home Approach™ Core Course." />
 
         <div className="relative mb-8">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-70" />

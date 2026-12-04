@@ -4,6 +4,7 @@ import { ArrowLeft, AlertTriangle, Shield, Heart, Phone, Video, X, Save, Check, 
 import SafetyFooter from '../components/SafetyFooter'
 import PublicBackLink from '../components/PublicBackLink'
 import GrowthStepMark from '../components/GrowthStepMark'
+import CourseLink from '../components/CourseLink'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -798,6 +799,10 @@ export default function CrisisMode() {
               )}
             </div>
 
+            <div className="px-6 pt-2">
+              <CourseLink course="calming" note="First Aid lines up with Calming the Storm." />
+            </div>
+
             {/* Card navigation and actions */}
             <div className="border-t border-gray-100 p-6 space-y-3">
               {filteredCards.length > 1 && (
@@ -940,6 +945,8 @@ export default function CrisisMode() {
             </button>
           )}
         </div>
+
+        <CourseLink course="calming" note="First Aid lines up with Calming the Storm." />
 
         {/* Emergency info footer */}
         <div className="mt-6 bg-white rounded-xl p-4 text-center border border-[#B23A32]/15">

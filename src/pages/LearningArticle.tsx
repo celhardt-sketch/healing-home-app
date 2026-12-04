@@ -6,6 +6,7 @@ import RichText from '../components/RichText'
 import ArticleBody from '../components/ArticleBody'
 import PageHeader from '../components/PageHeader'
 import { useArticles, readingMinutes, slugify, splitLines } from '../lib/learning'
+import { ARTICLE_MODULES, COURSES, LOGIN_NOTE } from '../lib/courses'
 
 export default function LearningArticle() {
   const { categorySlug, articleSlug } = useParams<{ categorySlug: string; articleSlug: string }>()
@@ -28,6 +29,7 @@ export default function LearningArticle() {
   }
 
   const takeaways = splitLines(article.key_takeaways)
+  const moduleName = ARTICLE_MODULES[article.title]
   const references = splitLines(article.further_reading)
 
   const idx = category.articles.findIndex((a) => a.id === article.id)
@@ -54,6 +56,21 @@ export default function LearningArticle() {
           </div>
 
           <ArticleBody content={article.content} />
+
+          {moduleName && (
+            <p className="text-sm text-muted mt-8 leading-relaxed">
+              Learn more in{' '}
+              <a
+                href={COURSES.core.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-slate-blue underline"
+              >
+                The Healing Home Approach™ Core Course
+              </a>
+              , module: {moduleName}. {LOGIN_NOTE}
+            </p>
+          )}
 
           {takeaways.length > 0 && (
             <div className="mt-8 bg-purple-tint rounded-xl p-5">

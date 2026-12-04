@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Heart, Play, BookOpen, Coffee, Moon, Shield, ChevronDown, ChevronUp, Phone, AlertTriangle, Pen, Save, Calendar, Trash2, Check } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import CourseLink from '../components/CourseLink'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -385,6 +386,8 @@ export default function CaregiverSupport() {
       </div>
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+        <CourseLink course="changing" note="Caregiver Support lines up with Changing Places." />
+
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold font-heading text-charcoal mb-2">
             You matter too

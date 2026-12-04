@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
+import CourseLink from '../components/CourseLink'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -661,6 +662,8 @@ export default function FamilyPlan() {
             Personalized shortcuts for each child and caregiver in your home
           </p>
         </div>
+
+        <CourseLink course="calming" note="This family safety plan lines up with Calming the Storm." />
 
         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 text-xs text-charcoal-70 leading-relaxed">
           <p>

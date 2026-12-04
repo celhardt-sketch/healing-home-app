@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, FileText, Search, Copy, Check, Filter, Video, AlertTriangle, ChevronDown, ChevronUp, Star } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import CourseLink from '../components/CourseLink'
 import { useFavorites } from '../lib/useFavorites'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
@@ -76,6 +77,7 @@ export default function ScriptsLibrary() {
       </div>
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+        <CourseLink course="calming" note="Scripts for hard moments line up with Calming the Storm." />
         <div className="text-center mb-6">
           <p className="text-charcoal-80 text-sm leading-relaxed">
             Trauma-informed response templates for everyday situations. Copy and adapt these scripts to your family&rsquo;s needs.

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, RefreshCw, RotateCcw, CheckCircle } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import CourseLink from '../components/CourseLink'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -149,7 +150,7 @@ export default function TryAgainTool() {
         </div>
         <div className="h-1 bg-gray-100">
           <div
-            className="h-full bg-gradient-to-r from-growth-green to-growth-green-dark transition-all duration-300"
+            className="h-full bg-growth-green transition-all duration-300"
             style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
           />
         </div>
@@ -157,6 +158,7 @@ export default function TryAgainTool() {
 
       <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center p-4">
         <div className="max-w-lg w-full">
+          <CourseLink course="restorative" note="The Try Again Reset lines up with Restorative Discipline for Trauma™." />
           <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
             <div className="w-16 h-16 bg-growth-green/10 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-2xl font-bold text-green-deep">{currentStep + 1}</span>
