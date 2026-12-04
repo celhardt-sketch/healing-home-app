@@ -98,11 +98,11 @@ export default function TryAgainTool() {
 
   if (completed) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-growth-green/10 to-white flex flex-col">
+      <div className="page-shell">
         <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center p-4">
           <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 text-center">
             <div className="w-20 h-20 bg-growth-green/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-10 h-10 text-growth-green" />
+              <CheckCircle className="w-10 h-10 text-green-deep" />
             </div>
             <h2 className="text-2xl font-bold font-heading text-charcoal mb-4">
               You Did It!
@@ -130,15 +130,16 @@ export default function TryAgainTool() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-growth-green/10 to-white flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </Link>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-              <RefreshCw className="w-5 h-5 text-growth-green" />
+              <RefreshCw className="w-5 h-5 text-green-deep" />
               Try Again Tool
             </h1>
           </div>
@@ -158,7 +159,7 @@ export default function TryAgainTool() {
         <div className="max-w-lg w-full">
           <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
             <div className="w-16 h-16 bg-growth-green/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <span className="text-2xl font-bold text-growth-green-ink">{currentStep + 1}</span>
+              <span className="text-2xl font-bold text-green-deep">{currentStep + 1}</span>
             </div>
             <h2 className="text-xl font-bold font-heading text-charcoal mb-4">{step.title}</h2>
             <p className="text-charcoal-80 mb-6 leading-relaxed">{step.instruction}</p>
@@ -168,7 +169,7 @@ export default function TryAgainTool() {
               </div>
             )}
             {step.affirmation && (
-              <p className="text-sm text-growth-green-ink italic">{step.affirmation}</p>
+              <p className="text-sm text-green-deep italic">{step.affirmation}</p>
             )}
           </div>
 
@@ -183,14 +184,14 @@ export default function TryAgainTool() {
             {currentStep < steps.length - 1 ? (
               <button
                 onClick={() => setCurrentStep(currentStep + 1)}
-                className="flex items-center gap-2 bg-growth-green text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-growth-green-dark transition-colors"
+                className="btn-primary"
               >
                 Next <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 onClick={() => setCompleted(true)}
-                className="flex items-center gap-2 bg-growth-green text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-growth-green-dark transition-colors"
+                className="btn-primary"
               >
                 Finish <CheckCircle className="w-4 h-4" />
               </button>

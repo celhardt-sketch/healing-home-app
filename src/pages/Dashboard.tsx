@@ -11,23 +11,21 @@ import Navbar from '../components/Navbar'
 import SafetyFooter from '../components/SafetyFooter'
 import InstallAppModal from '../components/InstallAppModal'
 import GrowthSequence from '../components/GrowthSequence'
+import IconTile, { type IconTone } from '../components/IconTile'
 
 interface DashboardCard {
   title: string
   description: string
   icon: LucideIcon
   href: string
-  gradient: string
-  // 'dark' renders the icon in charcoal for contrast on light (yellow) chips.
-  iconTone?: 'light' | 'dark'
+  tone: IconTone
 }
 
 interface DashboardSection {
   section: string
   blurb: string
   icon: LucideIcon
-  gradient: string
-  iconTone?: 'light' | 'dark'
+  tone: IconTone
   cards: DashboardCard[]
 }
 
@@ -36,37 +34,35 @@ const dashboardSections: DashboardSection[] = [
     section: 'In the moment',
     blurb: 'Right-now tools for hard moments',
     icon: AlertTriangle,
-    gradient: 'from-yellow-400 to-amber-500',
-    iconTone: 'dark',
+    tone: 'navy',
     cards: [
       {
         title: 'Behavioral & Emotional First Aid',
         description: 'Immediate support for challenging moments with age-appropriate guidance',
         icon: AlertTriangle,
         href: '/crisis',
-        gradient: 'from-yellow-400 to-amber-500',
-        iconTone: 'dark',
+        tone: 'navy',
       },
       {
         title: 'Scripts Library',
         description: 'Trauma-informed response templates for everyday situations',
         icon: FileText,
         href: '/scripts',
-        gradient: 'from-slate-blue to-slate-blue-dark',
+        tone: 'purple',
       },
       {
         title: 'The Try Again Reset',
         description: 'A calm-time tool for practicing repair, building body awareness, and reinforcing identity',
         icon: RefreshCw,
         href: '/try-again',
-        gradient: 'from-growth-green to-growth-green-dark',
+        tone: 'green',
       },
       {
         title: 'Kids Regulation Tools',
         description: 'Short guided regulation videos your child can use with you',
         icon: Brain,
         href: '/kids-regulation',
-        gradient: 'from-cyan-500 to-blue-500',
+        tone: 'navy',
       },
     ],
   },
@@ -74,21 +70,21 @@ const dashboardSections: DashboardSection[] = [
     section: 'Plan & track',
     blurb: 'Profiles and progress for each child',
     icon: Users,
-    gradient: 'from-sky-blue to-slate-blue',
+    tone: 'green',
     cards: [
       {
         title: 'My Family Plan',
         description: 'Personalized profiles and strategies for each child',
         icon: Users,
         href: '/family-plan',
-        gradient: 'from-sky-blue to-slate-blue',
+        tone: 'navy',
       },
       {
         title: 'Growth Tracker',
         description: 'Log and celebrate your child\'s growth moments with positive reinforcement and weekly reflections',
         icon: TrendingUp,
         href: '/growth-tracker',
-        gradient: 'from-growth-green to-growth-green-dark',
+        tone: 'green',
       },
     ],
   },
@@ -96,21 +92,21 @@ const dashboardSections: DashboardSection[] = [
     section: 'Learn',
     blurb: 'Articles, videos, and printables',
     icon: BookOpen,
-    gradient: 'from-healing-purple to-healing-purple-dark',
+    tone: 'purple',
     cards: [
       {
         title: 'Learning Library',
         description: 'Psychoeducational content on trauma, attachment, and regulation',
         icon: BookOpen,
         href: '/learning',
-        gradient: 'from-healing-purple to-healing-purple-dark',
+        tone: 'purple',
       },
       {
         title: 'Printables Library',
         description: 'Downloadable visual schedules, charts, and tools',
         icon: Printer,
         href: '/printables',
-        gradient: 'from-orange-500 to-amber-500',
+        tone: 'green',
       },
     ],
   },
@@ -118,14 +114,14 @@ const dashboardSections: DashboardSection[] = [
     section: 'You',
     blurb: 'Care and regulation for you',
     icon: Heart,
-    gradient: 'from-growth-green to-growth-green-dark',
+    tone: 'green',
     cards: [
       {
         title: 'Caregiver Support',
         description: 'When you need support, self-care, and regulation tools',
         icon: Heart,
         href: '/caregiver-support',
-        gradient: 'from-healing-purple to-healing-purple-dark',
+        tone: 'purple',
       },
     ],
   },
@@ -133,21 +129,21 @@ const dashboardSections: DashboardSection[] = [
     section: 'Safety',
     blurb: 'Reporting and emergency resources',
     icon: Shield,
-    gradient: 'from-slate-blue to-slate-blue-dark',
+    tone: 'navy',
     cards: [
       {
         title: 'Mandated Reporter Guide',
         description: 'Essential guidance for responding to disclosures legally and safely',
         icon: Shield,
         href: '/mandated-reporter-guide',
-        gradient: 'from-amber-500 to-red-500',
+        tone: 'navy',
       },
       {
         title: 'Safety & Help',
         description: 'Emergency resources and when to seek professional support',
         icon: Sparkles,
         href: '/safety-resources',
-        gradient: 'from-red-500 to-red-600',
+        tone: 'purple',
       },
     ],
   },
@@ -174,7 +170,7 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex flex-col">
+    <div className="page-shell">
       <InstallAppModal
         open={showInstall}
         closeLabel="Continue to app"
@@ -183,13 +179,24 @@ export default function Dashboard() {
       <Navbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold font-heading text-charcoal mb-2">
-            Welcome back
-          </h2>
-          <p className="text-charcoal-80">
-            We walk alongside you as you navigate trauma, attachment, and emotional growth with the children in your care.
-          </p>
+        <div className="mb-8 flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="handout-kicker mb-3">For caregivers</p>
+            <h1 className="th-h1">Welcome back</h1>
+            <span className="section-accent" aria-hidden="true" />
+            <p className="text-muted mt-4 leading-relaxed">
+              We walk alongside you as you navigate trauma, attachment, and emotional growth with the children in your care.
+            </p>
+          </div>
+          <img
+            src="/images/clipart/house-lit-window.webp"
+            alt="Illustrated house at night with a warm lit window"
+            width="160"
+            height="160"
+            loading="lazy"
+            decoding="async"
+            className="h-24 w-24 shrink-0 object-contain md:h-40 md:w-40"
+          />
         </div>
 
         <GrowthSequence />
@@ -205,13 +212,11 @@ export default function Dashboard() {
                   onClick={() => toggleSection(group.section)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  className="w-full flex items-center gap-4 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-left"
+                  className="w-full flex items-center gap-4 bg-white rounded-xl p-6 border border-hairline shadow-sm hover:shadow-md transition-shadow text-left"
                 >
-                  <div className={`w-14 h-14 bg-gradient-to-r ${group.gradient} rounded-2xl flex items-center justify-center shrink-0`}>
-                    <group.icon className={`w-7 h-7 ${group.iconTone === 'dark' ? 'text-charcoal' : 'text-white'}`} />
-                  </div>
+                  <IconTile icon={group.icon} tone={group.tone} />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-xl font-bold font-heading text-charcoal">{group.section}</h3>
+                    <h2 className="th-h3">{group.section}</h2>
                     <p className="text-sm text-charcoal-80 truncate">{group.blurb}</p>
                   </div>
                   <ChevronDown
@@ -225,14 +230,12 @@ export default function Dashboard() {
                       <Link
                         key={card.title}
                         to={card.href}
-                        className="bg-white rounded-xl p-6 border border-gray-100 hover:shadow-md transition-shadow group"
+                        className="bg-white rounded-xl p-6 border border-hairline hover:shadow-md transition-shadow group"
                       >
-                        <div className={`w-12 h-12 bg-gradient-to-r ${card.gradient} rounded-xl flex items-center justify-center mb-4`}>
-                          <card.icon className={`w-6 h-6 ${card.iconTone === 'dark' ? 'text-charcoal' : 'text-white'}`} />
-                        </div>
-                        <h4 className="text-lg font-bold font-heading text-charcoal group-hover:text-slate-blue transition-colors mb-1">
+                        <IconTile icon={card.icon} tone={card.tone} className="mb-4" />
+                        <h3 className="th-h3 group-hover:text-slate-blue transition-colors mb-1">
                           {card.title}
-                        </h4>
+                        </h3>
                         <p className="text-sm text-charcoal-80">{card.description}</p>
                       </Link>
                     ))}
@@ -248,7 +251,7 @@ export default function Dashboard() {
           href="https://learn.elhardtfamilywellness.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 max-w-3xl bg-gradient-to-r from-slate-blue to-healing-purple text-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow mb-6"
+          className="flex items-center gap-3 max-w-3xl bg-slate-blue text-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow mb-6"
         >
           <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
             <ExternalLink className="w-6 h-6 text-white" />

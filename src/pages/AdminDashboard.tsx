@@ -91,7 +91,7 @@ export default function AdminDashboard() {
 
   if (isAdmin === null) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="page-shell items-center justify-center">
         <main id="main-content" tabIndex={-1}>
           <p className="text-sm text-charcoal-70">Loading...</p>
         </main>
@@ -101,7 +101,7 @@ export default function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="page-shell items-center justify-center">
         <main id="main-content" tabIndex={-1} className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm text-center max-w-md">
           <h2 className="text-xl font-bold font-heading text-charcoal mb-2">Access Denied</h2>
           <p className="text-sm text-charcoal-70 mb-4">This page is restricted to administrators only.</p>
@@ -112,12 +112,13 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="bg-white border-b shadow-sm sticky top-0 z-10">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
             <ArrowLeft className="w-5 h-5" />
           </Link>
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <div>
             <h1 className="text-xl font-bold font-heading text-charcoal">The Healing Home Approach Admin</h1>
             <p className="text-xs text-charcoal-70">Create, edit, and manage all app content from this dashboard</p>
@@ -480,7 +481,7 @@ function ContentTab({ table, label, fields, previewType }: { table: string; labe
                 ))}
               </div>
               <div className="mt-4 flex gap-2">
-                <button onClick={handleSave} disabled={saving} className="px-6 py-2.5 bg-growth-green text-white rounded-lg text-sm font-semibold hover:bg-growth-green/90 disabled:opacity-50">
+                <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50">
                   {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
                 </button>
                 <button onClick={() => setShowForm(false)} className="px-6 py-2.5 bg-gray-200 text-charcoal rounded-lg text-sm font-medium hover:bg-gray-300">
@@ -584,7 +585,7 @@ function UsersTab() {
       <div className="flex gap-2 mb-4">
         <input type="email" value={actionEmail} onChange={(e) => setActionEmail(e.target.value)} placeholder="user@email.com"
           className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-        <button onClick={grantAccess} className="px-4 py-2 bg-growth-green text-white rounded-lg text-sm font-medium hover:bg-growth-green/90">Grant Access</button>
+        <button onClick={grantAccess} className="btn-primary px-4">Grant Access</button>
         <button onClick={revokeAccess} className="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600">Revoke Access</button>
         <button onClick={resetPassword} className="px-4 py-2 bg-slate-blue text-white rounded-lg text-sm font-medium hover:bg-slate-blue-dark">Reset Password</button>
       </div>
@@ -978,7 +979,7 @@ function PagesTab() {
                 </button>
               </div>
             ))}
-            <button onClick={saveAll} disabled={saving} className="px-6 py-2.5 bg-growth-green text-white rounded-lg text-sm font-semibold hover:bg-growth-green/90 disabled:opacity-50">
+            <button onClick={saveAll} disabled={saving} className="btn-primary disabled:opacity-50">
               {saving ? 'Saving...' : 'Save All Sections'}
             </button>
             {msg && <p className="text-sm text-growth-green-ink">{msg}</p>}

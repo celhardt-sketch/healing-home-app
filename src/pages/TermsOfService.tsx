@@ -4,7 +4,12 @@ import SafetyFooter from '../components/SafetyFooter'
 
 export default function TermsOfService() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="page-shell">
+      <header className="bg-white border-b border-hairline">
+        <div className="container mx-auto px-4 py-3">
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
+        </div>
+      </header>
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-12 w-full">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-blue hover:text-slate-blue-dark mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Home

@@ -200,21 +200,22 @@ export default function GrowthTracker() {
   const totalInRange = filteredMoments.length
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-growth-green/5 via-white to-sky-blue-bg flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </Link>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-growth-green" />
+              <TrendingUp className="w-5 h-5 text-green-deep" />
               Growth Tracker
             </h1>
           </div>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-growth-green text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-growth-green-dark transition-colors"
+            className="btn-primary px-4"
           >
             <Plus className="w-4 h-4" /> Log Growth
           </button>
@@ -235,7 +236,7 @@ export default function GrowthTracker() {
         {showForm && (
           <div className="bg-white rounded-xl shadow-lg p-6 mb-6 border border-gray-100">
             <h3 className="font-bold text-charcoal mb-4 flex items-center gap-2">
-              <Star className="w-5 h-5 text-growth-green" />
+              <Star className="w-5 h-5 text-green-deep" />
               Log a Growth Moment
             </h3>
             <div className="space-y-4">
@@ -279,7 +280,7 @@ export default function GrowthTracker() {
                       key={c}
                       onClick={() => setNewMoment({ ...newMoment, category: c })}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                        newMoment.category === c ? 'bg-growth-green text-white' : 'bg-gray-100 text-charcoal-70'
+                        newMoment.category === c ? 'bg-growth-green text-ink' : 'bg-white text-muted border border-hairline'
                       }`}
                     >
                       {c}
@@ -290,7 +291,7 @@ export default function GrowthTracker() {
               <div className="flex gap-3">
                 <button
                   onClick={addMoment}
-                  className="bg-growth-green text-white px-6 py-2 rounded-lg font-semibold hover:bg-growth-green-dark transition-colors"
+                  className="btn-primary"
                 >
                   Save
                 </button>
@@ -310,7 +311,7 @@ export default function GrowthTracker() {
         <div className="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-100">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <h3 className="font-bold text-charcoal flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-growth-green" />
+              <BarChart3 className="w-5 h-5 text-green-deep" />
               Growth Over Time
             </h3>
             <div className="flex flex-wrap gap-1.5">
@@ -336,7 +337,7 @@ export default function GrowthTracker() {
             <>
               <div className="mb-6">
                 <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-3xl font-bold text-growth-green-ink">{totalInRange}</span>
+                  <span className="text-3xl font-bold text-green-deep">{totalInRange}</span>
                   <span className="text-sm text-charcoal-70">growth {totalInRange === 1 ? 'moment' : 'moments'} in this period</span>
                 </div>
 
@@ -390,7 +391,7 @@ export default function GrowthTracker() {
         {/* --- Moment list --- */}
         {moments.length === 0 ? (
           <div className="text-center py-12">
-            <Star className="w-12 h-12 text-growth-green/30 mx-auto mb-4" />
+            <Star className="w-12 h-12 text-green-deep/30 mx-auto mb-4" />
             <p className="text-charcoal-70">No growth moments logged yet. Start celebrating the wins!</p>
           </div>
         ) : (
@@ -400,13 +401,13 @@ export default function GrowthTracker() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <Star className="w-4 h-4 text-growth-green" />
+                      <Star className="w-4 h-4 text-green-deep" />
                       <h3 className="font-bold text-charcoal">{m.title}</h3>
                     </div>
                     {m.description && <p className="text-sm text-charcoal-80 mb-2">{m.description}</p>}
                     <div className="flex items-center gap-3 text-xs text-charcoal-70">
                       <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {m.moment_date}</span>
-                      <span className="bg-growth-green/10 text-growth-green-ink px-2 py-0.5 rounded-full">{m.category}</span>
+                      <span className="bg-growth-green/10 text-green-deep px-2 py-0.5 rounded-full">{m.category}</span>
                     </div>
                   </div>
                   <button

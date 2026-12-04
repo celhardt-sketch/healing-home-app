@@ -32,7 +32,7 @@ const SECTIONS: SectionDef[] = [
     instruction: 'What does this child look like before a full escalation?',
     presets: ['Voice gets louder', 'Withdraws or goes silent', 'Starts arguing', 'Paces or fidgets', 'Clings or pushes away'],
     color: 'bg-white border-gray-200 text-charcoal-70',
-    selectedColor: 'bg-amber-50 border-amber-200 text-amber-800',
+    selectedColor: 'bg-caution-bg border-caution-ink/30 text-caution-ink',
   },
   {
     key: 'nervousSystem',
@@ -40,7 +40,7 @@ const SECTIONS: SectionDef[] = [
     instruction: 'Select all that apply. This is not a diagnosis. This helps you respond with the right strategy.',
     presets: ['Fight', 'Flight', 'Freeze', 'Fawn'],
     color: 'bg-white border-gray-200 text-charcoal-70',
-    selectedColor: 'bg-red-50 border-red-200 text-red-700',
+    selectedColor: 'bg-purple-tint border-purple-deep/30 text-purple-deep',
   },
   {
     key: 'triggers',
@@ -48,7 +48,7 @@ const SECTIONS: SectionDef[] = [
     instruction: "What situations commonly strain this child's nervous system?",
     presets: ['Transitions', 'School mornings', 'Bedtime', 'Being corrected', 'Sibling conflict', 'Public settings', 'Visitations', 'Court-related events'],
     color: 'bg-white border-gray-200 text-charcoal-70',
-    selectedColor: 'bg-orange-50 border-orange-200 text-orange-800',
+    selectedColor: 'bg-navy-tint border-slate-blue/30 text-slate-blue',
   },
   {
     key: 'whatHelps',
@@ -64,7 +64,7 @@ const SECTIONS: SectionDef[] = [
     instruction: 'What tends to escalate this child further?',
     presets: ['Lecturing', 'Public correction', 'Raised voices', 'Too many words', 'Removing control suddenly'],
     color: 'bg-white border-gray-200 text-charcoal-70',
-    selectedColor: 'bg-rose-50 border-rose-200 text-rose-700',
+    selectedColor: 'bg-caution-bg border-caution-ink/30 text-caution-ink',
   },
   {
     key: 'growthFocus',
@@ -115,11 +115,11 @@ const EMPTY_PLAN: RegulationPlan = {
 
 // --- Saved Items Section Labels ---
 const SAVED_SECTIONS = [
-  { key: 'firstAidCards' as const, label: 'Saved First Aid Cards', icon: Shield, color: 'text-red-500' },
+  { key: 'firstAidCards' as const, label: 'Saved First Aid Cards', icon: Shield, color: 'text-slate-blue' },
   { key: 'scripts' as const, label: 'Saved Scripts', icon: FileText, color: 'text-slate-blue' },
-  { key: 'regulationTools' as const, label: 'Saved Regulation Tools', icon: Wrench, color: 'text-amber-600' },
-  { key: 'articles' as const, label: 'Saved Learning Articles', icon: BookOpen, color: 'text-healing-purple' },
-  { key: 'printables' as const, label: 'Saved Printables', icon: Download, color: 'text-growth-green' },
+  { key: 'regulationTools' as const, label: 'Saved Regulation Tools', icon: Wrench, color: 'text-green-deep' },
+  { key: 'articles' as const, label: 'Saved Learning Articles', icon: BookOpen, color: 'text-purple-deep' },
+  { key: 'printables' as const, label: 'Saved Printables', icon: Download, color: 'text-green-deep' },
 ]
 
 export default function FamilyPlan() {
@@ -551,7 +551,7 @@ export default function FamilyPlan() {
             <h3 className="text-lg font-bold font-heading text-charcoal">{plan.child_name}</h3>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-xs text-charcoal-70">{completed}/6 sections</span>
-              {completed === 6 && <CheckCircle className="w-3.5 h-3.5 text-growth-green" />}
+              {completed === 6 && <CheckCircle className="w-3.5 h-3.5 text-green-deep" />}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -629,13 +629,14 @@ export default function FamilyPlan() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </Link>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <Users className="w-5 h-5 text-slate-blue" />
               My Family Plan
@@ -667,9 +668,9 @@ export default function FamilyPlan() {
           </p>
         </div>
 
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+        <div className="bg-caution-bg border border-caution-ink/30 rounded-xl p-4 mb-6">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-caution-ink shrink-0 mt-0.5" />
             <p className="text-xs text-charcoal-80 leading-relaxed">
               <strong>Important:</strong> Information stored in this app, including child profiles and caregiver notes, could potentially be subject to legal discovery or subpoena in custody, dependency, or other legal proceedings. Avoid recording diagnostic language, investigative observations, or information that could be misinterpreted outside of its caregiving context.
             </p>

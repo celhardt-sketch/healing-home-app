@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, Shield, Heart, Phone, Video, X, Save, Check, Users } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import PublicBackLink from '../components/PublicBackLink'
-import { GrowthStepMark } from '../components/GrowthSequence'
+import GrowthStepMark from '../components/GrowthStepMark'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -201,7 +201,7 @@ export default function CrisisMode() {
 
           {saved ? (
             <div className="text-center py-4">
-              <Check className="w-10 h-10 text-growth-green mx-auto mb-2" />
+              <Check className="w-10 h-10 text-green-deep mx-auto mb-2" />
               <p className="text-sm text-charcoal-80 mb-4">
                 Saved to <strong>{(saveStatus as { name: string }).name}</strong>&rsquo;s plan.
               </p>
@@ -237,7 +237,7 @@ export default function CrisisMode() {
                   >
                     <span className="font-medium text-charcoal">{plan.child_name}</span>
                     {already
-                      ? <span className="text-xs text-growth-green flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Already saved</span>
+                      ? <span className="text-xs text-green-deep flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Already saved</span>
                       : <Save className="w-4 h-4 text-slate-blue" />}
                   </button>
                 )
@@ -289,10 +289,11 @@ export default function CrisisMode() {
   // --- SCREEN: Safety Check ---
   if (flowStep === 'safety-check') {
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-2 flex items-center gap-2">
             <PublicBackLink />
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-lg font-bold font-heading text-charcoal flex items-center gap-2 leading-tight">
               <AlertTriangle className="w-5 h-5 text-[#B23A32] shrink-0" />
               Behavioral &amp; Emotional First Aid
@@ -344,12 +345,13 @@ export default function CrisisMode() {
   // --- SCREEN: Emergency Services ---
   if (flowStep === 'emergency') {
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={startOver} className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <Phone className="w-6 h-6 text-[#B23A32]" />
               Contact Emergency Services
@@ -425,14 +427,15 @@ export default function CrisisMode() {
   // --- SCREEN: Caregiver Check-in ---
   if (flowStep === 'caregiver-checkin') {
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={startOver} className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-              <Heart className="w-6 h-6 text-healing-purple" />
+              <Heart className="w-6 h-6 text-purple-deep" strokeWidth={2} />
               Check In With Yourself
             </h1>
           </div>
@@ -441,7 +444,7 @@ export default function CrisisMode() {
         <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-2xl">
           <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
             <div className="w-16 h-16 bg-healing-purple/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Heart className="w-8 h-8 text-healing-purple" />
+              <Heart className="w-8 h-8 text-purple-deep" strokeWidth={2} />
             </div>
             <h2 className="text-2xl font-bold font-heading text-charcoal mb-2">
               Your regulation matters.
@@ -502,14 +505,15 @@ export default function CrisisMode() {
   // --- SCREEN: Overwhelmed ---
   if (flowStep === 'overwhelmed') {
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-              <Heart className="w-6 h-6 text-healing-purple" />
+              <Heart className="w-6 h-6 text-purple-deep" strokeWidth={2} />
               You Need Support Too
             </h1>
           </div>
@@ -582,12 +586,13 @@ export default function CrisisMode() {
   // --- SCREEN: In Crisis ---
   if (flowStep === 'crisis-support') {
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <Phone className="w-6 h-6 text-[#B23A32]" />
               Immediate Crisis Support
@@ -636,12 +641,13 @@ export default function CrisisMode() {
     const parsed = parseCardContent(card.content)
 
     return (
-      <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-        <div className="bg-white border-b shadow-sm">
+      <div className="page-shell">
+        <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('first-aid')} className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-lg font-bold font-heading text-charcoal">
               First Aid Card
             </h1>
@@ -656,7 +662,7 @@ export default function CrisisMode() {
         <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-6 max-w-2xl">
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             {/* Card Header */}
-            <div className="bg-gradient-to-r from-slate-blue to-healing-purple p-6 text-white">
+            <div className="bg-slate-blue p-6 text-white">
               <h2 className="text-2xl font-bold font-heading mb-2">{card.title}</h2>
               <p className="text-white/80 text-sm">
                 {card.category} &bull; {card.age_group ? AGE_GROUP_MAP[card.age_group] || card.age_group : ''}
@@ -714,7 +720,7 @@ export default function CrisisMode() {
               {parsed.beWith && (
                 <div className="bg-sky-blue-bg rounded-xl p-5">
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
-                    <Heart className="w-5 h-5 text-healing-purple" />
+                    <Heart className="w-5 h-5 text-purple-deep" strokeWidth={2} />
                     Before You Act: Be With
                     <GrowthStepMark name="Calm" />
                   </h3>
@@ -726,14 +732,14 @@ export default function CrisisMode() {
               {parsed.stepByStep.length > 0 && (
                 <div>
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-growth-green rounded-full" />
+                    <span className="w-2 h-2 bg-green-deep rounded-full" />
                     Step by Step:
                     <GrowthStepMark name="Choose" />
                   </h3>
                   <ol className="space-y-2">
                     {parsed.stepByStep.map((step, i) => (
                       <li key={i} className="flex items-start gap-3 text-charcoal-80">
-                        <span className="w-6 h-6 bg-growth-green/10 text-growth-green rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-sm font-bold">
+                        <span className="w-6 h-6 bg-green-tint text-green-deep rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-sm font-bold">
                           {i + 1}
                         </span>
                         <span className="leading-relaxed">{step}</span>
@@ -822,7 +828,7 @@ export default function CrisisMode() {
 
               <button
                 onClick={() => openSaveToPlan(card)}
-                className="w-full flex items-center justify-center gap-2 bg-growth-green text-white px-6 py-3 rounded-xl font-semibold hover:bg-growth-green-dark transition-colors"
+                className="btn-primary w-full"
               >
                 <Save className="w-4 h-4" /> Save to Plan
               </button>
@@ -838,12 +844,13 @@ export default function CrisisMode() {
 
   // --- SCREEN: First Aid Card Selection (age + behavior) ---
   return (
-    <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
             <ArrowLeft className="w-5 h-5" />
           </button>
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
             <AlertTriangle className="w-6 h-6 text-[#B23A32]" />
             Behavioral &amp; Emotional First Aid
@@ -902,8 +909,8 @@ export default function CrisisMode() {
                     }}
                     className={`px-4 py-2 rounded-xl text-sm font-medium border-2 transition-colors ${
                       selectedCategory === cat
-                        ? 'bg-healing-purple text-white border-healing-purple'
-                        : 'bg-white text-charcoal border-gray-200 hover:border-healing-purple'
+                        ? 'bg-purple-deep text-white border-purple-deep'
+                        : 'bg-white text-ink border-hairline hover:border-purple-deep'
                     }`}
                   >
                     {cat}

@@ -26,17 +26,41 @@
   --color-sky-blue: #90B1F9;
   --color-sky-blue-light: #b0c8fb;
   --color-sky-blue-bg: rgba(144, 177, 249, 0.2);
-  --color-charcoal: #0A0A0A;
-  --color-charcoal-80: rgba(10, 10, 10, 0.8);
-  --color-charcoal-70: rgba(10, 10, 10, 0.7);
+  --color-charcoal: #14181F;
+  --color-charcoal-80: #5A6070;
+  --color-charcoal-70: #5A6070;
+  --color-paper: #FAF7F2;
+  --color-hairline: #E6DFD3;
+  --color-ink: #14181F;
+  --color-muted: #5A6070;
+  --color-green-deep: #2F7A1F;
+  --color-purple-deep: #7A52A8;
+  --color-caution-bg: #FBF2E2;
+  --color-navy-tint: #E8EEF6;
+  --color-green-tint: #E8F6DF;
+  --color-purple-tint: #F3EAF8;
+  /* Warm neutrals in place of gray-50 / gray-100 / gray-200 surfaces. */
+  --color-gray-50: #FAF7F2;
+  --color-gray-100: #E6DFD3;
+  --color-gray-200: #E6DFD3;
 
   --font-heading: "Playfair Display", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 
 :root {
+  /* Primary button. Default is navy with white text. ?btn=green on first load switches to the green pill. */
+  --btn-primary-bg: #2A4B84;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-radius: 8px;
   /* Height of the public crisis help strip, including the iPhone safe area. */
   --public-help-strip-height: calc(2.75rem + env(safe-area-inset-top, 0px));
+}
+
+html[data-btn="green"] {
+  --btn-primary-bg: #6ED043;
+  --btn-primary-fg: #14181F;
+  --btn-primary-radius: 9999px;
 }
 
 html {
@@ -45,9 +69,155 @@ html {
 
 body {
   font-family: var(--font-body);
-  color: var(--color-charcoal);
+  font-size: 1rem;
+  line-height: 1.625rem;
+  color: var(--color-ink);
+  background: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.th-h1,
+.th-h2,
+.th-h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-slate-blue);
+}
+
+.th-h1 {
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+
+.th-h2 {
+  font-size: 1.625rem;
+  line-height: 2.125rem;
+}
+
+.th-h3 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .th-h1 {
+    font-size: 3rem;
+    line-height: 3.5rem;
+  }
+
+  .th-h2 {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .th-h3 {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+  }
+}
+
+.th-caption {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-muted);
+}
+
+.section-accent {
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-top: 8px;
+  background: var(--color-green-deep);
+  border-radius: 2px;
+}
+
+.handout-kicker {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--color-slate-blue);
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.takeaway-line {
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: var(--color-purple-deep);
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+}
+
+.surface-card {
+  background: #fff;
+  border: 1px solid var(--color-hairline);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(20, 24, 31, 0.06);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--btn-primary-radius);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  transition: filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-hairline);
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-slate-blue);
+  color: var(--color-slate-blue);
+}
+
+.tile-icon svg {
+  stroke-width: 2px;
 }
 
 h1, h2, h3, h4, h5, h6 {

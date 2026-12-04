@@ -1,6 +1,8 @@
 import { Link, useParams, Navigate } from 'react-router-dom'
-import { ArrowLeft, BookOpen, Clock, ChevronRight } from 'lucide-react'
+import { Clock, ChevronRight } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import PageHeader from '../components/PageHeader'
+import { CATEGORY_ART } from '../lib/categoryArt'
 import { useArticles, readingMinutes, slugify } from '../lib/learning'
 
 export default function LearningCategory() {
@@ -21,25 +23,28 @@ export default function LearningCategory() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-healing-purple/5 via-white to-sky-blue-bg flex flex-col">
-      <div className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/learning" className="text-charcoal hover:text-slate-blue" aria-label="Back to Learning Library">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-healing-purple" />
-            {category.name}
-          </h1>
-        </div>
-      </div>
+    <div className="page-shell">
+      <PageHeader title={category.name} backTo="/learning" backLabel="Back to Learning Library" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold font-heading text-charcoal">
-            {category.name} <span className="text-charcoal-70 font-normal text-lg">&middot; {category.articles.length} article{category.articles.length !== 1 ? 's' : ''}</span>
-          </h2>
-          {category.description && <p className="text-charcoal-80 mt-1">{category.description}</p>}
+        <div className="mb-6 flex items-start gap-4">
+          <div className="min-w-0">
+            <p className="text-muted">
+              {category.articles.length} article{category.articles.length !== 1 ? 's' : ''}
+            </p>
+            {category.description && <p className="text-muted mt-1">{category.description}</p>}
+          </div>
+          {CATEGORY_ART[category.slug] && (
+            <img
+              src={CATEGORY_ART[category.slug].src}
+              alt={CATEGORY_ART[category.slug].alt}
+              width="128"
+              height="128"
+              loading="lazy"
+              decoding="async"
+              className="h-24 w-24 shrink-0 object-contain md:h-32 md:w-32"
+            />
+          )}
         </div>
 
         <div className="space-y-3">

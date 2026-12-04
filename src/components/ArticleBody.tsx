@@ -14,9 +14,10 @@ export default function ArticleBody({ content }: { content: string }) {
       {blocks.map((block, i) => {
         if (block.startsWith('## ')) {
           return (
-            <h3 key={i} className="text-xl font-bold font-heading text-charcoal pt-2">
+            <h2 key={i} className="th-h3 pt-2">
               {block.slice(3).trim()}
-            </h3>
+              <span className="section-accent" aria-hidden="true" />
+            </h2>
           )
         }
         const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -25,7 +26,7 @@ export default function ArticleBody({ content }: { content: string }) {
             <ul key={i} className="space-y-2 pl-1">
               {lines.map((item, j) => (
                 <li key={j} className="text-[17px] text-charcoal-80 leading-relaxed flex items-start gap-2.5">
-                  <span className="text-growth-green mt-2.5 w-1.5 h-1.5 rounded-full bg-growth-green shrink-0" />
+                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-green-deep shrink-0" />
                   <span><RichText text={item.slice(2).trim()} /></span>
                 </li>
               ))}

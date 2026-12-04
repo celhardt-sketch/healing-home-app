@@ -61,12 +61,13 @@ export default function ScriptsLibrary() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
             <ArrowLeft className="w-5 h-5" />
           </Link>
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
             <FileText className="w-5 h-5 text-slate-blue" />
             Scripts Library
@@ -135,7 +136,7 @@ export default function ScriptsLibrary() {
               onClick={() => setFavoritesOnly(!favoritesOnly)}
               aria-pressed={favoritesOnly}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                favoritesOnly ? 'bg-amber-400 text-white' : 'bg-gray-100 text-charcoal-70 hover:bg-gray-200'
+                favoritesOnly ? 'bg-slate-blue text-white' : 'bg-white text-muted border border-hairline'
               }`}
             >
               <Star className={`w-3.5 h-3.5 ${favoritesOnly ? 'fill-white' : ''}`} /> Favorites
@@ -161,7 +162,7 @@ export default function ScriptsLibrary() {
                 key={a}
                 onClick={() => setAgeGroup(a)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  ageGroup === a ? 'bg-healing-purple text-white' : 'bg-gray-100 text-charcoal-70 hover:bg-gray-200'
+                  ageGroup === a ? 'bg-purple-deep text-white' : 'bg-white text-muted border border-hairline'
                 }`}
               >
                 {a}
@@ -209,7 +210,7 @@ export default function ScriptsLibrary() {
                         title="Copy script"
                         aria-label={`Copy ${s.title}`}
                       >
-                        {copiedId === s.id ? <Check className="w-4 h-4 text-growth-green" /> : <Copy className="w-4 h-4" />}
+                        {copiedId === s.id ? <Check className="w-4 h-4 text-green-deep" /> : <Copy className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>

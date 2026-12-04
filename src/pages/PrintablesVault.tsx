@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Printer, Search, Download, FileText, Filter } from 'lucide-react'
+import { Search, Download, FileText, Filter } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import PageHeader from '../components/PageHeader'
+import IconTile from '../components/IconTile'
 
 const categories = ['All', 'Emotion Charts', 'Visual Schedules', 'Regulation Tools', 'Story Guides', 'Worksheets', 'Checklists']
 
@@ -31,24 +32,16 @@ export default function PrintablesVault() {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 flex flex-col">
-      <div className="bg-white border-b shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <Printer className="w-5 h-5 text-orange-500" />
-            Printables Library
-          </h1>
-        </div>
-      </div>
+    <div className="page-shell">
+      <PageHeader title="Printables Library" backTo="/dashboard" backLabel="Back to dashboard" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold font-heading text-charcoal mb-2">
+          <p className="handout-kicker mb-3">For caregivers</p>
+          <h2 className="th-h2 mb-2">
             Downloadable Resources
           </h2>
+          <span className="section-accent mx-auto" aria-hidden="true" />
           <p className="text-charcoal-80">
             Visual schedules, emotion charts, regulation tools, and more. Print and use at home.
           </p>
@@ -71,8 +64,8 @@ export default function PrintablesVault() {
               <button
                 key={c}
                 onClick={() => setCategory(c)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  category === c ? 'bg-orange-500 text-white' : 'bg-gray-100 text-charcoal-70 hover:bg-gray-200'
+                className={`min-h-11 px-3 rounded-full text-sm font-medium transition-colors ${
+                  category === c ? 'bg-slate-blue text-white' : 'bg-white text-muted border border-hairline hover:border-slate-blue'
                 }`}
               >
                 {c}
@@ -85,15 +78,13 @@ export default function PrintablesVault() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((p) => (
-            <div key={p.id} className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+            <div key={p.id} className="surface-card p-6 hover:shadow-md transition-shadow flex flex-col">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-10 h-10 bg-orange-50 rounded-lg flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5 text-orange-500" />
-                </div>
+                <IconTile icon={FileText} tone="green" />
                 <div>
                   <h3 className="font-bold text-charcoal text-sm">{p.title}</h3>
                   <div className="flex gap-2 mt-1">
-                    <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full">{p.category}</span>
+                    <span className="text-xs bg-green-tint text-green-deep px-2 py-0.5 rounded-full">{p.category}</span>
                     <span className="text-xs text-charcoal-70">{p.ageRange}</span>
                   </div>
                 </div>
@@ -105,7 +96,7 @@ export default function PrintablesVault() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Download ${p.title} PDF`}
-                className="flex items-center gap-2 text-sm text-orange-600 font-medium hover:text-orange-700 transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 text-sm text-slate-blue font-semibold hover:underline"
               >
                 <Download className="w-4 h-4" /> Download PDF
               </a>

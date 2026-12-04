@@ -370,14 +370,15 @@ export default function CaregiverSupport() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-growth-green/5 via-white to-healing-purple/5 flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
             <ArrowLeft className="w-5 h-5" />
           </Link>
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <Heart className="w-5 h-5 text-growth-green" />
+            <Heart className="w-5 h-5 text-green-deep" />
             Caregiver Support
           </h1>
         </div>
@@ -394,7 +395,7 @@ export default function CaregiverSupport() {
         </div>
 
         <div className="bg-growth-green/10 rounded-xl p-6 mb-8 flex items-start gap-4">
-          <Shield className="w-6 h-6 text-growth-green shrink-0 mt-1" />
+          <Shield className="w-6 h-6 text-green-deep shrink-0 mt-1" />
           <div>
             <h3 className="font-bold text-charcoal mb-1">Your Regulation Matters</h3>
             <p className="text-sm text-charcoal-80 leading-relaxed">
@@ -410,8 +411,8 @@ export default function CaregiverSupport() {
             className="block bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow group"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-healing-purple to-healing-purple-dark rounded-xl flex items-center justify-center shrink-0">
-                <Heart className="w-6 h-6 text-white" />
+              <div className="tile-icon w-12 h-12 bg-purple-tint rounded-xl flex items-center justify-center shrink-0">
+                <Heart className="w-6 h-6 text-purple-deep" strokeWidth={2} />
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-bold font-heading text-charcoal group-hover:text-slate-blue transition-colors">
@@ -425,7 +426,7 @@ export default function CaregiverSupport() {
           {/* Regulation Videos */}
           <div>
             <h3 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2 mb-2">
-              <Play className="w-5 h-5 text-growth-green" />
+              <Play className="w-5 h-5 text-green-deep" />
               Regulation Videos
             </h3>
             <p className="text-sm text-charcoal-80 mb-4">
@@ -440,7 +441,7 @@ export default function CaregiverSupport() {
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-growth-green/10 rounded-lg flex items-center justify-center">
-                        <Play className="w-5 h-5 text-growth-green" />
+                        <Play className="w-5 h-5 text-green-deep" />
                       </div>
                       <div>
                         <h4 className="font-bold text-charcoal">{video.title}</h4>
@@ -536,7 +537,7 @@ export default function CaregiverSupport() {
           {/* Self-Care Check-In */}
           <div>
             <h3 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2 mb-2">
-              <Coffee className="w-5 h-5 text-healing-purple" />
+              <Coffee className="w-5 h-5 text-purple-deep" />
               Self-Care Check-In
             </h3>
             <p className="text-sm text-charcoal-80 mb-2">
@@ -558,7 +559,7 @@ export default function CaregiverSupport() {
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-healing-purple/10 rounded-lg flex items-center justify-center">
-                        <Coffee className="w-5 h-5 text-healing-purple" />
+                        <Coffee className="w-5 h-5 text-purple-deep" />
                       </div>
                       <div>
                         <h4 className="font-bold text-charcoal">{item.title}</h4>
@@ -580,7 +581,7 @@ export default function CaregiverSupport() {
                         <div className="space-y-3">
                           {(item.content.prompts as Array<{label: string; question: string}>).map((p) => (
                             <div key={p.label} className="bg-healing-purple/5 rounded-lg p-4 flex items-start gap-3">
-                              <span className="font-bold text-healing-purple-ink text-sm min-w-[80px]">{p.label}:</span>
+                              <span className="font-bold text-purple-deep text-sm min-w-[80px]">{p.label}:</span>
                               <span className="text-sm text-charcoal-80">{p.question}</span>
                             </div>
                           ))}
@@ -592,7 +593,7 @@ export default function CaregiverSupport() {
                         <ul className="space-y-2">
                           {(item.content.prompts as string[]).map((prompt, idx) => (
                             <li key={idx} className="flex items-start gap-2 text-sm text-charcoal-80">
-                              <span className="text-healing-purple-ink mt-0.5">&#8226;</span>
+                              <span className="text-purple-deep mt-0.5">&#8226;</span>
                               <span className="leading-relaxed">{prompt}</span>
                             </li>
                           ))}
@@ -612,7 +613,7 @@ export default function CaregiverSupport() {
                           <div className="space-y-2">
                             {((item.content as Record<string, unknown>).statements as string[]).map((s, idx) => (
                               <div key={idx} className="bg-gray-50 rounded-lg p-3 flex items-start gap-3">
-                                <span className="w-6 h-6 bg-healing-purple/10 text-healing-purple-ink rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">{idx + 1}</span>
+                                <span className="w-6 h-6 bg-healing-purple/10 text-purple-deep rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">{idx + 1}</span>
                                 <span className="text-sm text-charcoal-80">{s}</span>
                               </div>
                             ))}
@@ -622,8 +623,8 @@ export default function CaregiverSupport() {
                             {((item.content as Record<string, unknown>).ranges as Array<{label: string; text: string}>).map((r) => (
                               <div key={r.label} className={`rounded-lg p-4 ${
                                 r.label === 'Lower range' ? 'bg-growth-green/10 border border-growth-green/20' :
-                                r.label === 'Middle range' ? 'bg-amber-50 border border-amber-200' :
-                                'bg-red-50 border border-red-200'
+                                r.label === 'Middle range' ? 'bg-caution-bg border border-caution-ink/30' :
+                                'bg-[#FBEDEB] border border-[#B23A32]/30'
                               }`}>
                                 <p className="text-sm"><strong className="text-charcoal">{r.label}:</strong> <span className="text-charcoal-80">{r.text}</span></p>
                               </div>
@@ -645,9 +646,9 @@ export default function CaregiverSupport() {
                               </div>
                             ))}
                           </div>
-                          <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
-                            <h5 className="font-bold text-charcoal text-sm mb-1 flex items-center gap-2">
-                              <AlertTriangle className="w-4 h-4 text-amber-600" />
+                          <div className="bg-caution-bg rounded-lg p-4 border border-caution-ink/30">
+                            <h5 className="font-bold text-caution-ink text-sm mb-1 flex items-center gap-2">
+                              <AlertTriangle className="w-4 h-4" />
                               When to reach out for help:
                             </h5>
                             <p className="text-sm text-charcoal-80 leading-relaxed">{(item.content as Record<string, unknown>).whenToReach as string}</p>
@@ -810,8 +811,8 @@ export default function CaregiverSupport() {
                       onClick={() => { setJournalTab(tab); if (tab === 'past') loadPastEntries() }}
                       className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                         journalTab === tab
-                          ? 'bg-amber-500 text-white'
-                          : 'bg-gray-100 text-charcoal-70 hover:bg-gray-200'
+                          ? 'bg-slate-blue text-white'
+                          : 'bg-white text-muted border border-hairline'
                       }`}
                     >
                       {tab === 'morning' ? 'Morning Gratitude' : tab === 'evening' ? 'Evening Gratitude' : 'Past Entries'}
@@ -827,7 +828,7 @@ export default function CaregiverSupport() {
                       <p className="text-sm text-charcoal-80 mb-3">Before you begin your day, list 5 things you&apos;re grateful for.</p>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <div key={n} className="flex items-center gap-2 mb-2">
-                          <span className="w-6 h-6 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-xs font-bold">{n}</span>
+                          <span className="w-6 h-6 bg-navy-tint text-slate-blue rounded-full flex items-center justify-center text-xs font-bold">{n}</span>
                           <input
                             type="text"
                             value={morning[`grateful${n}` as keyof MorningEntries]}
@@ -865,7 +866,7 @@ export default function CaregiverSupport() {
                     <button
                       onClick={() => saveEntry('morning')}
                       disabled={saving}
-                      className="flex items-center gap-2 bg-amber-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-amber-600 transition-colors disabled:opacity-50"
+                      className="btn-primary disabled:opacity-50"
                     >
                       {saved === 'morning' ? <><Check className="w-4 h-4" /> Saved!</> : <><Save className="w-4 h-4" /> Save Morning Entry</>}
                     </button>
@@ -897,7 +898,7 @@ export default function CaregiverSupport() {
                       <p className="text-sm text-charcoal-80 mb-3">List 3 people who made your life a little happier today. These could be friends, family or strangers!</p>
                       {[1, 2, 3].map((n) => (
                         <div key={n} className="flex items-center gap-2 mb-2">
-                          <span className="w-6 h-6 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-xs font-bold">{n}</span>
+                          <span className="w-6 h-6 bg-navy-tint text-slate-blue rounded-full flex items-center justify-center text-xs font-bold">{n}</span>
                           <input
                             type="text"
                             value={evening[`person${n}` as keyof EveningEntries]}

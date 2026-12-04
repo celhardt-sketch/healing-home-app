@@ -98,7 +98,7 @@ export default function DisclaimerGate() {
   // below, which must be accepted before an account is created.
   if (!(isRegister && registerStep === 'terms')) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex items-center justify-center p-4">
+      <div className="page-shell items-center justify-center p-4">
         <main id="main-content" tabIndex={-1} className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
           <div className="text-center mb-6">
             <img src="/logo.png" alt="The Healing Home Approach" className="h-16 w-auto mx-auto mb-4" />
@@ -217,7 +217,7 @@ export default function DisclaimerGate() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex items-center justify-center p-4">
+    <div className="page-shell items-center justify-center p-4">
       <main id="main-content" tabIndex={-1} className="max-w-3xl w-full bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
         <div className="text-center p-8 pb-6">
           <img src="/logo.png" alt="The Healing Home Approach" className="h-20 w-auto mx-auto mb-4" />
@@ -255,8 +255,8 @@ export default function DisclaimerGate() {
             </div>
           </div>
 
-          <div className="bg-amber-50 rounded-xl p-6">
-            <h3 className="font-heading font-bold text-amber-800 flex items-center gap-2 mb-3">
+          <div className="bg-caution-bg rounded-xl p-6">
+            <h3 className="font-heading font-bold text-caution-ink flex items-center gap-2 mb-3">
               <AlertTriangle className="w-5 h-5" /> Who comes first
             </h3>
             <p className="text-sm text-charcoal-80 leading-relaxed mb-3">
@@ -275,15 +275,15 @@ export default function DisclaimerGate() {
             </p>
           </div>
 
-          <div className="bg-red-50 rounded-xl p-6">
-            <h3 className="font-heading font-bold text-red-800 flex items-center gap-2 mb-3">
+          <div className="bg-[#FBEDEB] rounded-xl p-6">
+            <h3 className="font-heading font-bold text-[#B23A32] flex items-center gap-2 mb-3">
               <Phone className="w-5 h-5" /> In Case of Emergency
             </h3>
             <p className="text-sm text-charcoal-80 leading-relaxed">
               If you or your child are in immediate danger, please contact emergency services
               immediately. This app is not a crisis intervention tool.
             </p>
-            <p className="text-sm font-semibold text-red-800 mt-2">
+            <p className="text-sm font-semibold text-[#B23A32] mt-2">
               Suicide &amp; Crisis Lifeline: Call or text <a href="tel:988" className="underline">988</a>
               {' '}&bull;{' '}
               Emergency Services: <a href="tel:911" className="underline">911</a>

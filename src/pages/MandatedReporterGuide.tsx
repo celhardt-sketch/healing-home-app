@@ -26,15 +26,16 @@ export default function MandatedReporterGuide() {
   const signedIn = isAuthenticated || initializing || !!localStorage.getItem('auth_token')
 
   return (
-    <div className="min-h-screen bg-[#F6F1E9] text-[#2E3A33] flex flex-col">
+    <div className="page-shell">
       {/* App nav bar (kept for in-app navigation) */}
-      <div className="bg-white border-b shadow-sm print:hidden">
+      <div className="bg-white border-b border-hairline print:hidden">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <PublicBackLink />
-          <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <Shield className="w-5 h-5 text-[#B23A32]" />
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
+          <p className="th-h3 flex items-center gap-2 min-w-0">
+            <Shield className="w-5 h-5 text-slate-blue" strokeWidth={2} />
             Mandated Reporter Quick Guide
-          </h1>
+          </p>
         </div>
       </div>
 
@@ -44,7 +45,7 @@ export default function MandatedReporterGuide() {
           <h1 className="font-heading text-[30px] leading-tight font-bold mb-1.5">
             Mandated Reporter Quick Guide
           </h1>
-          <p className="text-[#55635B] text-base font-medium m-0">For Foster &amp; Kinship Caregivers</p>
+          <p className="text-muted text-base font-medium m-0">For Foster &amp; Kinship Caregivers</p>
         </header>
 
         {/* Sticky emergency band */}
@@ -53,7 +54,7 @@ export default function MandatedReporterGuide() {
           aria-label="Emergency contacts"
           className="sticky top-[var(--public-help-strip-height)] z-40 bg-[#FBEDEB] border border-[#F0D6D2] rounded-[14px] shadow-[0_2px_10px_rgba(46,58,51,0.06)] p-3.5 mt-1.5 mb-[22px]"
         >
-          <h2 className="uppercase tracking-[0.06em] text-[12.5px] font-bold text-[#B23A32] mb-2.5">
+          <h2 className="uppercase tracking-[0.06em] text-[13px] font-bold text-[#B23A32] mb-2.5">
             If the child is in immediate danger
           </h2>
           <div className="flex flex-wrap gap-2.5">
@@ -77,9 +78,9 @@ export default function MandatedReporterGuide() {
               <a
                 href={`tel:${hotline.tel}`}
                 aria-label={hotline.label}
-                className="basis-full flex flex-col justify-center rounded-xl px-3.5 py-3 min-h-[60px] bg-white text-[#2E3A33] border-[1.5px] border-[#E4DCCE] active:scale-[0.98] transition-transform"
+                className="basis-full flex flex-col justify-center rounded-xl px-3.5 py-3 min-h-[60px] bg-white text-ink border-[1.5px] border-hairline active:scale-[0.98] transition-transform"
               >
-                <span className="text-[19px] font-bold text-[#4E6B5B]">{hotline.number}</span>
+                <span className="text-[19px] font-bold text-slate-blue">{hotline.number}</span>
                 <span className="text-[13px] font-medium opacity-90">{hotline.label}</span>
               </a>
             ) : (
@@ -87,9 +88,9 @@ export default function MandatedReporterGuide() {
                 <a
                   href="tel:18004224453"
                   aria-label="Call the Childhelp National Child Abuse Hotline, 1 800 422 4453"
-                  className="flex flex-col justify-center rounded-xl px-3.5 py-3 min-h-[60px] bg-white text-[#2E3A33] border-[1.5px] border-[#E4DCCE] active:scale-[0.98] transition-transform"
+                  className="flex flex-col justify-center rounded-xl px-3.5 py-3 min-h-[60px] bg-white text-ink border-[1.5px] border-hairline active:scale-[0.98] transition-transform"
                 >
-                  <span className="text-[19px] font-bold text-[#4E6B5B]">1-800-422-4453</span>
+                  <span className="text-[19px] font-bold text-slate-blue">1-800-422-4453</span>
                   <span className="text-[13px] font-medium opacity-90">
                     Childhelp National Child Abuse Hotline (1-800-4-A-CHILD) · 24/7, all states
                   </span>
@@ -98,9 +99,9 @@ export default function MandatedReporterGuide() {
                   href="https://www.childwelfare.gov/topics/responding/reporting/how/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col justify-center rounded-xl px-3.5 py-3 bg-white text-[#2E3A33] border-[1.5px] border-[#E4DCCE] active:scale-[0.98] transition-transform"
+                  className="flex flex-col justify-center rounded-xl px-3.5 py-3 bg-white text-ink border-[1.5px] border-hairline active:scale-[0.98] transition-transform"
                 >
-                  <span className="text-[15px] font-bold text-[#4E6B5B]">Find your state's reporting number</span>
+                  <span className="text-[15px] font-bold text-slate-blue">Find your state's reporting number</span>
                   <span className="text-[13px] font-medium opacity-90">
                     Official state-by-state directory (Child Welfare Information Gateway)
                   </span>
@@ -108,13 +109,13 @@ export default function MandatedReporterGuide() {
               </div>
             )}
           </div>
-          <p className="text-[12.5px] text-[#55635B] mt-2">
+          <p className="text-[13px] text-muted mt-2">
             Showing:
             <select
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               aria-label="Select your state for the correct hotline"
-              className="font-sans text-[13px] px-2 py-1 rounded-lg border border-[#E4DCCE] bg-white text-[#2E3A33] ml-1"
+              className="font-sans text-[13px] px-2 py-1 rounded-lg border border-hairline bg-white text-ink ml-1"
             >
               <option value="VA">Virginia</option>
               <option value="OTHER">Other state</option>
@@ -164,7 +165,7 @@ export default function MandatedReporterGuide() {
             Do not treat this content as authoritative until that review is complete. */}
 
         {/* Important Legal Notice */}
-        <Card className="bg-[#FCFAF5] border-[#EFE7D6]">
+        <Card className="bg-paper border-hairline">
           <CardHeading className="text-[18px]">Important Legal Notice</CardHeading>
           <p className="mb-3">
             This guide is based primarily on Virginia mandated reporting laws and general best practices. Mandated
@@ -190,7 +191,7 @@ export default function MandatedReporterGuide() {
         {/* First: What This Is (And Is Not) */}
         <Card>
           <CardHeading>First: What This Is (And Is Not)</CardHeading>
-          <p className="mb-3 text-[#55635B]">
+          <p className="mb-3 text-muted">
             This guide is psychoeducational. It is designed to help caregivers respond appropriately and legally when a
             child shares information that must be reported.
           </p>
@@ -239,8 +240,8 @@ export default function MandatedReporterGuide() {
         <Card>
           <CardHeading>Your Role in the Moment</CardHeading>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="border border-[#E4DCCE] rounded-xl p-3.5">
-              <h4 className="m-0 mb-2 text-[14px] uppercase tracking-[0.04em] text-[#4E6B5B] font-bold">
+            <div className="border border-hairline rounded-xl p-3.5">
+              <h4 className="m-0 mb-2 text-[14px] uppercase tracking-[0.04em] text-slate-blue font-bold">
                 Your job IS to
               </h4>
               <Bullets
@@ -248,8 +249,8 @@ export default function MandatedReporterGuide() {
                 items={['Stay calm', 'Listen without reacting', 'Protect the child', 'Follow reporting obligations']}
               />
             </div>
-            <div className="border border-[#E4DCCE] rounded-xl p-3.5">
-              <h4 className="m-0 mb-2 text-[14px] uppercase tracking-[0.04em] text-[#B23A32] font-bold">
+            <div className="border border-hairline rounded-xl p-3.5">
+              <h4 className="m-0 mb-2 text-[14px] uppercase tracking-[0.04em] text-caution-ink font-bold">
                 Your job is NOT to
               </h4>
               <Bullets
@@ -277,12 +278,12 @@ export default function MandatedReporterGuide() {
               '"My job is to help keep kids safe."',
               '"I can\'t keep this a secret, but I will stay with you."',
             ].map((t) => (
-              <li key={t} className="bg-[#EAF0EB] rounded-[10px] px-3 py-2.5 my-1.5 italic">
+              <li key={t} className="bg-green-tint rounded-[10px] px-3 py-2.5 my-1.5 italic">
                 {t}
               </li>
             ))}
           </ul>
-          <p className="text-[#55635B] mb-0">Say only what is needed to maintain safety and trust.</p>
+          <p className="text-muted mb-0">Say only what is needed to maintain safety and trust.</p>
 
           <h3 className="font-heading text-[21px] font-bold leading-[1.25] mt-[18px] mb-2.5">What NOT to Say</h3>
           <ul className="list-none p-0 m-0">
@@ -295,7 +296,7 @@ export default function MandatedReporterGuide() {
               'Say you will "handle it yourself"',
             ].map((t) => (
               <li key={t} className="relative pl-[26px] my-[7px]">
-                <span className="absolute left-0 top-0 text-[#B23A32] font-bold" aria-hidden="true">
+                <span className="absolute left-0 top-0 text-caution-ink font-bold" aria-hidden="true">
                   ✗
                 </span>
                 {t}
@@ -407,7 +408,7 @@ export default function MandatedReporterGuide() {
         </Card>
 
         {/* One Core Principle */}
-        <div className="bg-[#4E6B5B] text-white text-center rounded-[14px] shadow-[0_2px_10px_rgba(46,58,51,0.06)] p-5 mb-4">
+        <div className="bg-slate-blue text-white text-center rounded-[14px] shadow-[0_2px_10px_rgba(46,58,51,0.06)] p-5 mb-4">
           <p className="font-heading text-[20px] leading-[1.4] font-semibold m-0">
             Protecting a child is never betrayal. Reporting is an act of care, not punishment. You do not have to carry
             this alone.
@@ -419,14 +420,14 @@ export default function MandatedReporterGuide() {
           <button
             onClick={() => window.print()}
             aria-label="Print or save this guide"
-            className="flex items-center gap-2 font-sans text-[15px] font-semibold text-[#4E6B5B] bg-white border-[1.5px] border-[#4E6B5B] rounded-xl px-[22px] py-[11px] active:scale-[0.98] transition-transform"
+            className="flex items-center gap-2 font-sans text-[15px] font-semibold text-slate-blue bg-white border-[1.5px] border-slate-blue rounded-xl px-[22px] py-[11px] active:scale-[0.98] transition-transform"
           >
             <Printer className="w-4 h-4" /> Print / Save this guide
           </button>
         </div>
 
         {/* Footer */}
-        <footer className="mt-[22px] text-center text-[#55635B] text-[13px] leading-[1.55]">
+        <footer className="mt-[22px] text-center text-muted text-[13px] leading-[1.55]">
           <p className="mb-2.5">
             This guide provides general psychoeducational information based on Virginia law and is not legal advice.
             Always consult with your caseworker, agency, or attorney for guidance specific to your state and situation.
@@ -437,7 +438,7 @@ export default function MandatedReporterGuide() {
           </p>
           <Link
             to={signedIn ? '/dashboard' : '/'}
-            className="inline-flex items-center justify-center mt-1.5 min-h-[44px] font-semibold text-[15px] text-white bg-[#2E3A33] rounded-xl px-[22px] py-[11px] print:hidden"
+            className="btn-primary mt-1.5 print:hidden"
           >
             {signedIn ? 'Return to Dashboard' : 'Back'}
           </Link>
@@ -452,7 +453,7 @@ export default function MandatedReporterGuide() {
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <section
-      className={`bg-white border border-[#E4DCCE] rounded-[14px] shadow-[0_2px_10px_rgba(46,58,51,0.06)] px-5 pt-5 pb-4 mb-4 break-inside-avoid ${className}`}
+      className={`bg-white border border-hairline rounded-[14px] shadow-[0_2px_10px_rgba(46,58,51,0.06)] px-5 pt-5 pb-4 mb-4 break-inside-avoid ${className}`}
     >
       {children}
     </section>
@@ -475,14 +476,14 @@ function Bullets({ items, className = '' }: { items: string[]; className?: strin
 
 function Callout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-semibold bg-[#EAF0EB] border-l-4 border-[#4E6B5B] px-3.5 py-3 rounded-lg my-3">{children}</div>
+    <div className="font-semibold bg-green-tint border-l-4 border-slate-blue px-3.5 py-3 rounded-lg my-3">{children}</div>
   )
 }
 
 function Step({ num, children }: { num: number; children: React.ReactNode }) {
   return (
     <li className="relative pl-11 mb-4">
-      <span className="absolute left-0 top-0 w-[30px] h-[30px] rounded-full bg-[#4E6B5B] text-white font-bold flex items-center justify-center text-[15px]">
+      <span className="absolute left-0 top-0 w-[30px] h-[30px] rounded-full bg-slate-blue text-white font-bold flex items-center justify-center text-[15px]">
         {num}
       </span>
       {children}

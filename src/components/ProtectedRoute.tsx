@@ -15,7 +15,7 @@ export default function ProtectedRoute({
 
   if (initializing) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="page-shell items-center justify-center">
         <p className="text-sm text-charcoal-70">Loading...</p>
       </div>
     )
