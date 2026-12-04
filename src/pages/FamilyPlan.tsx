@@ -3,11 +3,23 @@ import { Link } from 'react-router-dom'
 import {
   ArrowLeft, Users, Plus, Edit3, Trash2, Save, X, ChevronDown, ChevronUp,
   Printer, AlertTriangle, Shield, BookOpen, FileText, Wrench, Download,
-  CheckCircle,
+  CheckCircle, RefreshCw, Heart,
 } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
 import CourseLink from '../components/CourseLink'
+import FindToolToAdd from '../components/FindToolToAdd'
+import {
+  emptySavedItems,
+  normalizeSavedItems,
+  removeItemFromPlan,
+  saveItemToPlan,
+  SAVED_ITEM_TYPES,
+  SAVED_TYPE_LABELS,
+  type SavedItem,
+  type SavedItems,
+  type SavedItemType,
+} from '../lib/savedPlan'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -83,14 +95,6 @@ interface PlanData {
   [sectionKey: string]: string[]
 }
 
-interface SavedItems {
-  firstAidCards: string[]
-  scripts: string[]
-  regulationTools: string[]
-  articles: string[]
-  printables: string[]
-}
-
 interface RegulationPlan {
   id?: number
   child_name: string
@@ -100,12 +104,17 @@ interface RegulationPlan {
   updated_at?: string
 }
 
-const EMPTY_SAVED_ITEMS: SavedItems = {
-  firstAidCards: [],
-  scripts: [],
-  regulationTools: [],
-  articles: [],
-  printables: [],
+const EMPTY_SAVED_ITEMS: SavedItems = emptySavedItems()
+
+const SAVED_SECTION_ICONS: Record<SavedItemType, typeof Shield> = {
+  firstAidCards: Shield,
+  scripts: FileText,
+  regulationTools: Wrench,
+  articles: BookOpen,
+  printables: Download,
+  tryAgain: RefreshCw,
+  regulateMe: Heart,
+  growthSequence: CheckCircle,
 }
 
 const EMPTY_PLAN: RegulationPlan = {
@@ -114,14 +123,6 @@ const EMPTY_PLAN: RegulationPlan = {
   saved_items: { ...EMPTY_SAVED_ITEMS },
 }
 
-// --- Saved Items Section Labels ---
-const SAVED_SECTIONS = [
-  { key: 'firstAidCards' as const, label: 'Saved First Aid Cards', icon: Shield, color: 'text-slate-blue' },
-  { key: 'scripts' as const, label: 'Saved Scripts', icon: FileText, color: 'text-slate-blue' },
-  { key: 'regulationTools' as const, label: 'Saved Regulation Tools', icon: Wrench, color: 'text-green-deep' },
-  { key: 'articles' as const, label: 'Saved Learning Articles', icon: BookOpen, color: 'text-purple-deep' },
-  { key: 'printables' as const, label: 'Saved Printables', icon: Download, color: 'text-green-deep' },
-]
 
 export default function FamilyPlan() {
   const [plans, setPlans] = useState<RegulationPlan[]>([])
@@ -136,6 +137,9 @@ export default function FamilyPlan() {
   const [printConsentAcked, setPrintConsentAcked] = useState(false)
   const [expandedPlan, setExpandedPlan] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [undo, setUndo] = useState<{ childName: string; item: SavedItem } | null>(null)
+  const [itemMessage, setItemMessage] = useState<{ childName: string; text: string } | null>(null)
+  const [printSaved, setPrintSaved] = useState<Set<SavedItemType>>(new Set(SAVED_ITEM_TYPES))
   const printRef = useRef<HTMLDivElement>(null)
 
   // Load plans from API
@@ -149,10 +153,10 @@ export default function FamilyPlan() {
       if (!res.ok) return
       const data = await res.json()
       setPlans(data.map((p: RegulationPlan & { plan_data: PlanData & { saved_items?: SavedItems } }) => {
-        const { saved_items: si, ...planFields } = p.plan_data as PlanData & { saved_items?: SavedItems }
+        const { saved_items: si, ...planFields } = p.plan_data as PlanData & { saved_items?: unknown }
         return {
           ...p,
-          saved_items: si || { ...EMPTY_SAVED_ITEMS },
+          saved_items: normalizeSavedItems(si),
           plan_data: planFields as PlanData,
         }
       }))
@@ -170,10 +174,10 @@ export default function FamilyPlan() {
       .then((data: (RegulationPlan & { plan_data: PlanData & { saved_items?: SavedItems } })[]) => {
         if (cancelled) return
         setPlans(data.map(p => {
-          const { saved_items: si, ...planFields } = p.plan_data as PlanData & { saved_items?: SavedItems }
+          const { saved_items: si, ...planFields } = p.plan_data as PlanData & { saved_items?: unknown }
           return {
             ...p,
-            saved_items: si || { ...EMPTY_SAVED_ITEMS },
+            saved_items: normalizeSavedItems(si),
             plan_data: planFields as PlanData,
           }
         }))
@@ -283,8 +287,32 @@ export default function FamilyPlan() {
   const openPrintFlow = (plan: RegulationPlan) => {
     setPrintPlan(plan)
     setPrintSections(new Set(SECTIONS.map(s => s.key)))
+    setPrintSaved(new Set(SAVED_ITEM_TYPES))
     setPrintConsentAcked(false)
     setShowPrintFlow(true)
+  }
+
+  const removeSavedItem = async (childName: string, item: SavedItem) => {
+    setItemMessage(null)
+    try {
+      await removeItemFromPlan(childName, item)
+      setUndo({ childName, item })
+      await loadPlans()
+    } catch {
+      setItemMessage({ childName, text: 'Could not remove that. Please try again.' })
+    }
+  }
+
+  const undoRemove = async () => {
+    if (!undo) return
+    setItemMessage(null)
+    try {
+      await saveItemToPlan(undo.childName, undo.item)
+      setUndo(null)
+      await loadPlans()
+    } catch {
+      setItemMessage({ childName: undo.childName, text: 'Could not put that back. Please try again.' })
+    }
   }
 
   const handlePrint = () => {
@@ -322,7 +350,7 @@ export default function FamilyPlan() {
         <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-charcoal">Print to Share with Caregivers</h3>
-            <button onClick={() => setShowPrintFlow(false)} className="text-charcoal-70 hover:text-charcoal">
+            <button type="button" onClick={() => setShowPrintFlow(false)} className="min-w-11 min-h-11 inline-flex items-center justify-center text-charcoal-70 hover:text-charcoal" aria-label="Close">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -372,12 +400,31 @@ export default function FamilyPlan() {
                   <span className="text-xs text-charcoal-70">({(printPlan.plan_data[s.key] || []).length} selected)</span>
                 </label>
               ))}
+              {SAVED_ITEM_TYPES.filter((type) => (printPlan.saved_items[type] || []).length > 0).map((type) => (
+                <label key={type} className="flex items-center gap-2 cursor-pointer min-h-11">
+                  <input
+                    type="checkbox"
+                    checked={printSaved.has(type)}
+                    onChange={() => {
+                      setPrintSaved((prev) => {
+                        const next = new Set(prev)
+                        if (next.has(type)) next.delete(type)
+                        else next.add(type)
+                        return next
+                      })
+                    }}
+                    className="w-4 h-4 rounded border-gray-300"
+                  />
+                  <span className="text-sm text-charcoal">Saved {SAVED_TYPE_LABELS[type]}</span>
+                  <span className="text-xs text-charcoal-70">({printPlan.saved_items[type].length})</span>
+                </label>
+              ))}
             </div>
           </div>
 
           <button
             onClick={handlePrint}
-            disabled={!printConsentAcked || printSections.size === 0}
+            disabled={!printConsentAcked || (printSections.size === 0 && !SAVED_ITEM_TYPES.some((type) => printSaved.has(type) && (printPlan.saved_items[type] || []).length > 0))}
             className="w-full flex items-center justify-center gap-2 bg-slate-blue text-white px-4 py-2.5 rounded-lg font-semibold hover:bg-slate-blue-dark disabled:opacity-50 transition-colors"
           >
             <Printer className="w-4 h-4" /> Print / Save as PDF
@@ -401,6 +448,12 @@ export default function FamilyPlan() {
                   </div>
                 )
               })}
+              {SAVED_ITEM_TYPES.filter((type) => printSaved.has(type) && (printPlan.saved_items[type] || []).length > 0).map((type) => (
+                <div key={type}>
+                  <h2>Saved {SAVED_TYPE_LABELS[type]}</h2>
+                  <div>{printPlan.saved_items[type].map((item) => <span key={item.id} className="chip">{item.title}</span>)}</div>
+                </div>
+              ))}
               <div className="meta">
                 <p>Prepared by caregiver on {new Date().toLocaleDateString()}</p>
               </div>
@@ -578,28 +631,56 @@ export default function FamilyPlan() {
               )
             })}
 
-            {/* Saved items (non-printable) */}
             <div className="border-t border-gray-100 pt-4 mt-4">
-              {SAVED_SECTIONS.map(({ key, label, icon: Icon, color }) => {
-                const items = plan.saved_items?.[key] || []
-                return (
-                  <div key={key} className="mb-3">
-                    <h4 className="text-xs font-semibold text-charcoal-70 uppercase mb-1 flex items-center gap-1.5">
-                      <Icon className={`w-3.5 h-3.5 ${color}`} />
-                      {label}
-                    </h4>
-                    {items.length > 0 ? (
-                      <div className="flex flex-wrap gap-1">
-                        {items.map(item => (
-                          <span key={item} className="text-xs bg-gray-50 text-charcoal-80 px-2 py-0.5 rounded-full border border-gray-200">{item}</span>
+              <FindToolToAdd
+                childName={plan.child_name}
+                savedItems={plan.saved_items}
+                onSaved={() => { void loadPlans() }}
+              />
+              {undo && undo.childName === plan.child_name && (
+                <div className="mb-3 flex flex-wrap items-center gap-2 bg-sky-blue-bg border border-sky-blue/30 rounded-lg px-3 py-2" role="status">
+                  <p className="text-sm text-charcoal">Removed {undo.item.title}.</p>
+                  <button type="button" onClick={() => { void undoRemove() }} className="btn-secondary px-4">Undo</button>
+                  <button type="button" onClick={() => setUndo(null)} className="btn-secondary px-4">Dismiss</button>
+                </div>
+              )}
+              {itemMessage && itemMessage.childName === plan.child_name && (
+                <p className="text-sm text-[#B23A32] mb-3" role="alert">{itemMessage.text}</p>
+              )}
+              {SAVED_ITEM_TYPES.every((type) => (plan.saved_items[type] || []).length === 0) ? (
+                <p className="text-sm text-charcoal-70">Nothing saved yet. Search above, or use Save to my child&rsquo;s plan on a tool.</p>
+              ) : (
+                SAVED_ITEM_TYPES.map((type) => {
+                  const items = plan.saved_items[type] || []
+                  if (items.length === 0) return null
+                  const Icon = SAVED_SECTION_ICONS[type]
+                  return (
+                    <div key={type} className="mb-4">
+                      <h4 className="text-xs font-semibold text-charcoal-70 uppercase mb-1 flex items-center gap-1.5">
+                        <Icon className="w-3.5 h-3.5 text-slate-blue" aria-hidden="true" />
+                        Saved {SAVED_TYPE_LABELS[type]}
+                      </h4>
+                      <ul className="space-y-1">
+                        {items.map((item) => (
+                          <li key={`${item.type}-${item.id}`} className="flex flex-wrap items-center gap-2">
+                            <Link to={item.route} className="min-h-11 inline-flex items-center text-slate-blue font-semibold underline">
+                              {item.title}
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => { void removeSavedItem(plan.child_name, item) }}
+                              className="btn-secondary px-4"
+                              aria-label={`Remove ${item.title} from this plan`}
+                            >
+                              Remove
+                            </button>
+                          </li>
                         ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-charcoal-70 italic">None saved yet</p>
-                    )}
-                  </div>
-                )
-              })}
+                      </ul>
+                    </div>
+                  )
+                })
+              )}
             </div>
 
             {/* Actions */}

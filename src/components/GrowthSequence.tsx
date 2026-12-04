@@ -1,8 +1,9 @@
 import { GROWTH_STEPS } from '../lib/growthSequence'
+import SaveToPlanButton from './SaveToPlanButton'
 
 export default function GrowthSequence() {
   return (
-    <section aria-labelledby="growth-sequence-title" className="growth-sequence bg-white rounded-xl border border-hairline shadow-sm p-6 mb-8">
+    <section id="growth-sequence" aria-labelledby="growth-sequence-title" className="growth-sequence bg-white rounded-xl border border-hairline shadow-sm p-6 mb-8">
       <p className="handout-kicker">For caregivers</p>
       <h2 id="growth-sequence-title" className="th-h2 mt-3">
         Your Healing Home Growth Sequence™
@@ -28,6 +29,15 @@ export default function GrowthSequence() {
         ))}
       </ol>
       <p className="takeaway-line mt-5">Regulation before reason.</p>
+      <SaveToPlanButton
+        className="btn-primary mt-5"
+        item={{
+          type: 'growthSequence',
+          id: 'growth-sequence',
+          title: 'Your Healing Home Growth Sequence',
+          route: '/dashboard#growth-sequence',
+        }}
+      />
     </section>
   )
 }
