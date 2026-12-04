@@ -35,33 +35,30 @@ export default function SafetyFooter() {
         </div>
 
         <div className="border-t border-white/20 pt-4">
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <img src="/logo.png" alt="The Healing Home Approach" className="h-9 w-9 rounded-md bg-white object-contain p-0.5" />
-            <span className="font-heading font-bold">The Healing Home Approach&#8482;</span>
-          </div>
-          <p className="text-white/70 text-xs">by Elhardt Family Wellness LLC</p>
+          <p className="font-heading font-bold">The Healing Home Approach&#8482;</p>
+          <p className="text-white/70 text-[13px] leading-5 mt-1">by Elhardt Family Wellness LLC</p>
         </div>
 
-        <div className="flex items-center justify-center gap-4 text-xs text-white/70">
+        <div className="flex items-center justify-center gap-4 text-[13px] leading-5 text-white/70">
           <a href="https://www.elhardtfamilywellness.com" className="hover:text-white transition-colors">Website</a>
           <a href="mailto:info@elhardtfamilywellness.com" className="hover:text-white transition-colors">Contact</a>
           <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
         </div>
 
-        <p className="text-sm text-footer-legal max-w-2xl mx-auto">
+        <p className="text-sm leading-6 text-footer-legal max-w-2xl mx-auto">
           &copy; {new Date().getFullYear()} Elhardt Family Wellness LLC. All rights reserved.
           This application provides general psychoeducational content only and is not a substitute for
           professional mental health treatment, diagnosis, or emergency services. Always consult with
           your child's treating mental health professional before implementing new strategies.
         </p>
 
-        <p className="text-sm text-footer-legal max-w-2xl mx-auto">
+        <p className="text-sm leading-6 text-footer-legal max-w-2xl mx-auto">
           This content is general education, not legal advice. Laws vary by state and by role. When in
           doubt about a child's safety, contact your state child-abuse hotline.
         </p>
 
-        <p className="text-sm text-footer-legal max-w-2xl mx-auto">
+        <p className="text-sm leading-6 text-footer-legal max-w-2xl mx-auto">
           For adults 18+ only. Intended for caregivers, foster parents, adoptive parents,
           and professionals working with children. The caregiver operates this app with the child;
           children do not have their own accounts.

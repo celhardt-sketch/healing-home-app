@@ -55,10 +55,11 @@ const actionButtonClass =
 
 export default function SafetyResources() {
   return (
-    <div className="min-h-screen bg-[#FBEDEB] flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
           <PublicBackLink />
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2 leading-tight">
             <Phone className="w-5 h-5 text-[#B23A32] shrink-0" />
             Safety &amp; Help Resources
@@ -133,7 +134,7 @@ export default function SafetyResources() {
 
         <div className="bg-white rounded-xl p-6 border border-slate-blue/10 shadow-sm mb-8">
           <h2 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2 mb-4">
-            <Heart className="w-5 h-5 text-healing-purple" />
+            <Heart className="w-5 h-5 text-purple-deep" strokeWidth={2} />
             Finding the Right Therapist
           </h2>
           <p className="text-sm text-charcoal-80 mb-4">

@@ -93,13 +93,14 @@ export default function AccountSettings() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
               <ArrowLeft className="w-5 h-5" />
             </Link>
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <Settings className="w-5 h-5 text-slate-blue" />
               Account Settings

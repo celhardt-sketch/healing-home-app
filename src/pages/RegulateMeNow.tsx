@@ -42,15 +42,15 @@ const techniques = [
     icon: Heart,
     color: 'bg-growth-green/10 text-growth-green-ink',
     duration: '2 min',
-    description: 'A bilateral stimulation technique that calms the nervous system through rhythmic self-touch.',
+    description: 'A gentle self-hug with slow, alternating taps. You can try it when you want a steady rhythm, and you can stop any time.',
     steps: [
-      'Cross your arms over your chest, hands on shoulders',
-      'Alternate tapping: right hand, left hand, right hand, left hand',
-      'Keep a slow, steady rhythm',
-      'Close your eyes if comfortable',
-      'Continue for 1-2 minutes',
+      'If it feels okay, cross your arms over your chest and rest your hands on your shoulders',
+      'You can tap one side, then the other, at a slow rhythm',
+      'Keep the taps light. There is no need to tap hard',
+      'Close your eyes only if that feels comfortable. Eyes open is fine too',
+      'Continue for as long as it feels helpful, or stop whenever you want',
     ],
-    tip: 'This technique activates bilateral processing, similar to EMDR therapy.',
+    tip: 'This is an invitation, not a task. If it does not feel good, you can stop and choose another tool.',
   },
   {
     id: 'cold-water',
@@ -107,14 +107,15 @@ export default function RegulateMeNow() {
   const technique = techniques.find((t) => t.id === selected)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-healing-purple/5 via-white to-sky-blue-bg flex flex-col">
-      <div className="bg-white border-b shadow-sm">
+    <div className="page-shell">
+      <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
             <ArrowLeft className="w-5 h-5" />
           </Link>
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <Heart className="w-5 h-5 text-healing-purple" />
+            <Heart className="w-5 h-5 text-purple-deep" strokeWidth={2} />
             Regulate Me Now
           </h1>
         </div>

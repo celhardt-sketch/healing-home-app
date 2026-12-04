@@ -13,15 +13,15 @@ export default function Navbar() {
   return (
     <>
     <InstallAppModal open={showInstall} onClose={() => setShowInstall(false)} />
-    <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50">
+    <nav className="bg-white/90 backdrop-blur-sm border-b border-hairline sticky top-0 z-50">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <Link to={isAuthenticated ? '/dashboard' : '/'} className="flex items-center gap-3">
-          <img src="/logo.png" alt="The Healing Home Approach" className="h-10 w-auto" />
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto" />
           <div>
-            <h1 className="text-lg font-bold text-slate-blue leading-tight font-heading">
+            <p className="text-lg font-bold text-slate-blue leading-tight font-heading">
               The Healing Home Approach
-            </h1>
-            <p className="text-xs text-charcoal-70">by Elhardt Family Wellness</p>
+            </p>
+            <p className="text-[13px] leading-5 text-muted">by Elhardt Family Wellness</p>
           </div>
         </Link>
 
@@ -53,7 +53,7 @@ export default function Navbar() {
               </button>
               <Link
                 to="/dashboard"
-                className="bg-slate-blue text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-blue-dark transition-colors"
+                className="btn-primary px-4"
               >
                 Open App
               </Link>
@@ -76,7 +76,7 @@ export default function Navbar() {
           {isAuthenticated ? (
             <>
               <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Dashboard</Link>
-              <Link to="/crisis" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-red-600">First Aid</Link>
+              <Link to="/crisis" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-slate-blue">First Aid</Link>
               <Link to="/scripts" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Scripts Library</Link>
               <Link to="/learning" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">Learning Library</Link>
               <Link to="/family-plan" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-charcoal">My Family Plan</Link>

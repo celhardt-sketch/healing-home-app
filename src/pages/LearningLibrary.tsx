@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronRight, Info, Search, Clock } from 'lucide-react'
+import { BookOpen, ChevronRight, Info, Search, Clock } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import GrowthSequence from '../components/GrowthSequence'
+import CourseLink from '../components/CourseLink'
+import PageHeader from '../components/PageHeader'
+import IconTile from '../components/IconTile'
+import { CATEGORY_ART } from '../lib/categoryArt'
 import { useArticles, readingMinutes, slugify } from '../lib/learning'
 
 const learningLandingIntro =
@@ -30,25 +35,31 @@ export default function LearningLibrary() {
   }, [categories, query])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-healing-purple/5 via-white to-sky-blue-bg flex flex-col">
-      <div className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" className="text-charcoal hover:text-slate-blue" aria-label="Back to dashboard">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-healing-purple" />
-            Learning Library
-          </h1>
-        </div>
-      </div>
+    <div className="page-shell">
+      <PageHeader title="Learning Library" backTo="/dashboard" backLabel="Back to dashboard" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-6">
-          <p className="text-lg text-charcoal-80 leading-relaxed">
-            {learningLandingIntro}
-          </p>
+        <div className="mb-6 flex items-start gap-4">
+          <div className="min-w-0">
+            <p className="handout-kicker mb-3">For caregivers</p>
+            <p className="text-base text-muted leading-relaxed mt-3">
+              {learningLandingIntro}
+            </p>
+          </div>
+          <img
+            src="/images/clipart/sapling.webp"
+            alt="Illustrated sapling with green leaves"
+            width="128"
+            height="128"
+            loading="lazy"
+            decoding="async"
+            className="h-24 w-24 shrink-0 object-contain md:h-32 md:w-32"
+          />
         </div>
+
+        <GrowthSequence />
+
+        <CourseLink course="core" note="The Learning Library sits alongside The Healing Home Approach™ Core Course." />
 
         <div className="relative mb-8">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-70" />
@@ -97,17 +108,27 @@ export default function LearningLibrary() {
               <Link
                 key={cat.slug}
                 to={`/learning/${cat.slug}`}
-                className="bg-white rounded-xl border border-gray-100 p-6 hover:shadow-md transition-shadow group"
+                className="surface-card p-6 hover:shadow-md transition-shadow group"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-11 h-11 bg-healing-purple/10 text-healing-purple rounded-lg flex items-center justify-center shrink-0">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
+                  {CATEGORY_ART[cat.slug] ? (
+                    <img
+                      src={CATEGORY_ART[cat.slug].src}
+                      alt={CATEGORY_ART[cat.slug].alt}
+                      width="96"
+                      height="96"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-24 w-24 object-contain shrink-0"
+                    />
+                  ) : (
+                    <IconTile icon={BookOpen} tone="purple" />
+                  )}
                   <ChevronRight className="w-5 h-5 text-charcoal-70 group-hover:text-slate-blue transition-colors" />
                 </div>
-                <h3 className="font-bold font-heading text-charcoal group-hover:text-slate-blue transition-colors mt-4">
+                <h2 className="th-h3 group-hover:text-slate-blue transition-colors mt-4">
                   {cat.name}
-                </h3>
+                </h2>
                 <p className="text-xs text-charcoal-70 mt-0.5">
                   {cat.articles.length} article{cat.articles.length !== 1 ? 's' : ''}
                 </p>
@@ -124,7 +145,7 @@ export default function LearningLibrary() {
             <Info className="w-4 h-4" /> About these articles
           </h4>
           <p className="text-sm text-charcoal-80 leading-relaxed">{collectionDisclaimer}</p>
-          <p className="text-xs text-charcoal-70 mt-3">{copyrightLine}</p>
+          <p className="text-[13px] leading-5 text-muted mt-3">{copyrightLine}</p>
         </div>
       </main>
 

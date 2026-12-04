@@ -4,7 +4,12 @@ import SafetyFooter from '../components/SafetyFooter'
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="page-shell">
+      <header className="bg-white border-b border-hairline">
+        <div className="container mx-auto px-4 py-3">
+          <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
+        </div>
+      </header>
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-12 w-full">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-blue hover:text-slate-blue-dark mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -97,9 +102,9 @@ export default function PrivacyPolicy() {
                 language below. Do not treat this placeholder as authoritative. It should address
                 who may enter a foster or kinship child's information, agency-policy expectations,
                 and consent requirements. */}
-            <section className="border border-amber-200 bg-amber-50 rounded-lg p-4">
+            <section className="border border-caution-ink/30 bg-caution-bg rounded-lg p-4">
               <h2 className="text-xl font-bold font-heading text-charcoal mb-3">4a. Foster and Kinship Placements</h2>
-              <p className="text-amber-800 font-semibold mb-2">This section is pending legal review and is not yet complete.</p>
+              <p className="text-caution-ink font-semibold mb-2">This section is pending legal review and is not yet complete.</p>
               <p>
                 If a child in your care is in foster or kinship placement, agency policies may govern
                 whether and how their information can be recorded. Before entering a foster child's

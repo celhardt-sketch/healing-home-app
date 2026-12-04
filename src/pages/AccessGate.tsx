@@ -44,11 +44,11 @@ export default function AccessGate() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-blue-bg via-white to-healing-purple/5 flex flex-col">
+    <div className="page-shell">
       <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-[var(--public-help-strip-height)] z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="The Healing Home Approach" className="h-10 w-auto" />
+            <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto" />
             <div>
               <h1 className="text-lg font-bold text-slate-blue leading-tight font-heading">
                 The Healing Home Approach
@@ -110,7 +110,7 @@ export default function AccessGate() {
               <button
                 onClick={() => handleSubscribe()}
                 disabled={loadingPlan !== null}
-                className="w-full bg-slate-blue text-white py-3 rounded-lg font-semibold hover:bg-slate-blue-dark transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-primary w-full disabled:opacity-50"
               >
                 <CreditCard className="w-5 h-5" />
                 {loadingPlan ? 'Redirecting to checkout...' : 'Subscribe to The Healing Home Approach'}
