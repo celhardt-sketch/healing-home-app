@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import SafetyFooter from '../components/SafetyFooter'
 import InstallAppModal from '../components/InstallAppModal'
+import GrowthSequence from '../components/GrowthSequence'
 
 interface DashboardCard {
   title: string
@@ -190,6 +191,8 @@ export default function Dashboard() {
             We walk alongside you as you navigate trauma, attachment, and emotional growth with the children in your care.
           </p>
         </div>
+
+        <GrowthSequence />
 
         {/* Five collapsible sections — tap a button to reveal its tools. */}
         <div className="space-y-4 mb-8 max-w-3xl">

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, ChevronRight, Info, Search, Clock } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
+import GrowthSequence from '../components/GrowthSequence'
 import { useArticles, readingMinutes, slugify } from '../lib/learning'
 
 const learningLandingIntro =
@@ -49,6 +50,8 @@ export default function LearningLibrary() {
             {learningLandingIntro}
           </p>
         </div>
+
+        <GrowthSequence />
 
         <div className="relative mb-8">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-70" />

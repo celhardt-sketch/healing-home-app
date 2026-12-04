@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, Shield, Heart, Phone, Video, X, Save, Check, Users } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import PublicBackLink from '../components/PublicBackLink'
+import { GrowthStepMark } from '../components/GrowthSequence'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -444,6 +445,7 @@ export default function CrisisMode() {
             </div>
             <h2 className="text-2xl font-bold font-heading text-charcoal mb-2">
               Your regulation matters.
+              <GrowthStepMark name="Calm" />
             </h2>
             <p className="text-charcoal-80 mb-2 leading-relaxed">
               Take a moment to assess where you are right now.
@@ -678,6 +680,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
                     <span className="w-2 h-2 bg-[#B23A32] rounded-full" />
                     What You&apos;re Seeing:
+                    <GrowthStepMark name="Think" />
                   </h3>
                   <p className="text-charcoal-80 leading-relaxed">{parsed.whatYoureSeing}</p>
                 </div>
@@ -689,6 +692,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
                     <span className="w-2 h-2 bg-healing-purple rounded-full" />
                     What May Be Happening:
+                    <GrowthStepMark name="Think" />
                   </h3>
                   <p className="text-charcoal-80 leading-relaxed">{parsed.whatMayBeHappening}</p>
                 </div>
@@ -700,6 +704,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
                     <span className="w-2 h-2 bg-slate-blue rounded-full" />
                     Your Response:
+                    <GrowthStepMark name="Choose" />
                   </h3>
                   <p className="text-charcoal-80 leading-relaxed">{parsed.yourResponse}</p>
                 </div>
@@ -711,6 +716,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
                     <Heart className="w-5 h-5 text-healing-purple" />
                     Before You Act: Be With
+                    <GrowthStepMark name="Calm" />
                   </h3>
                   <p className="text-charcoal-80 leading-relaxed italic">{parsed.beWith}</p>
                 </div>
@@ -722,6 +728,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 bg-growth-green rounded-full" />
                     Step by Step:
+                    <GrowthStepMark name="Choose" />
                   </h3>
                   <ol className="space-y-2">
                     {parsed.stepByStep.map((step, i) => (
@@ -760,6 +767,7 @@ export default function CrisisMode() {
                   <h3 className="text-lg font-bold font-heading text-charcoal mb-2 flex items-center gap-2">
                     <span className="w-2 h-2 bg-healing-purple rounded-full" />
                     After the Storm (Repair):
+                    <GrowthStepMark name="Restore" />
                   </h3>
                   <p className="text-charcoal-80 leading-relaxed">{parsed.repair}</p>
                 </div>
