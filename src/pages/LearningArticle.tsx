@@ -7,6 +7,7 @@ import ArticleBody from '../components/ArticleBody'
 import PageHeader from '../components/PageHeader'
 import { useArticles, readingMinutes, slugify, splitLines } from '../lib/learning'
 import { ARTICLE_MODULES, COURSES, LOGIN_NOTE } from '../lib/courses'
+import SaveToPlanButton from '../components/SaveToPlanButton'
 
 export default function LearningArticle() {
   const { categorySlug, articleSlug } = useParams<{ categorySlug: string; articleSlug: string }>()
@@ -54,6 +55,15 @@ export default function LearningArticle() {
             {article.age_group && <span className="bg-sky-blue-bg text-slate-blue px-2 py-0.5 rounded-full text-xs">{article.age_group}</span>}
             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {readingMinutes(article.content)} min read</span>
           </div>
+          <SaveToPlanButton
+            className="btn-primary mt-5"
+            item={{
+              type: 'articles',
+              id: String(article.id),
+              title: article.title,
+              route: `/learning/${category.slug}/${slugify(article.title)}`,
+            }}
+          />
 
           <ArticleBody content={article.content} />
 

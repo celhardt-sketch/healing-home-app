@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, Search, Copy, Check, Filter, Video, AlertTriangle,
 import SafetyFooter from '../components/SafetyFooter'
 import CourseLink from '../components/CourseLink'
 import { useFavorites } from '../lib/useFavorites'
+import SaveToPlanButton from '../components/SaveToPlanButton'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -186,7 +187,7 @@ export default function ScriptsLibrary() {
 
             <div className="space-y-4">
               {filtered.map((s) => (
-                <div key={s.id} className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
+                <div key={s.id} id={`script-${s.id}`} className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="font-bold text-charcoal">{s.title}</h3>
@@ -227,6 +228,15 @@ export default function ScriptsLibrary() {
                       <Video className="w-4 h-4" /> Watch Video
                     </a>
                   )}
+                  <SaveToPlanButton
+                    className="btn-primary mt-4"
+                    item={{
+                      type: 'scripts',
+                      id: String(s.id),
+                      title: s.title,
+                      route: `/scripts#script-${s.id}`,
+                    }}
+                  />
                 </div>
               ))}
             </div>
