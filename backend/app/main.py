@@ -48,7 +48,26 @@ from .seed import seed_all_content
 from .email_service import (
     send_welcome_email,
     send_password_reset_email,
+    send_co_caregiver_invite_email,
     APP_PUBLIC_URL,
+)
+from .household import (
+    HouseholdError,
+    accept_invite,
+    create_invite,
+    delete_household_rows_for_user,
+    get_learning_plan,
+    household_summary,
+    init_household_tables,
+    init_learning_plans_table,
+    is_co_caregiver,
+    leave_household,
+    overlay_household_access,
+    plan_owner_id,
+    preview_invite,
+    remove_co_caregiver,
+    revoke_pending_invite,
+    save_learning_plan,
 )
 
 app = FastAPI(
@@ -77,6 +96,8 @@ def startup() -> None:
     _init_regulation_plans_table()
     _init_growth_moments_table()
     _init_password_resets_table()
+    init_household_tables()
+    init_learning_plans_table()
 
 
 def _init_journal_table() -> None:
@@ -230,6 +251,37 @@ def get_current_user(authorization: str = Header(...)) -> dict:
         raise HTTPException(status_code=401, detail=str(e))
 
     return payload
+
+
+def _reject_co_caregiver_billing(user_id: int) -> None:
+    """Billing and plan changes stay with the paying account holder."""
+    if is_co_caregiver(user_id):
+        raise HTTPException(
+            status_code=403,
+            detail="Billing stays with the account holder. A co-caregiver is not billed separately.",
+        )
+
+
+def _primary_access_status(primary_id: int) -> dict:
+    """Access for the paying account, reconciled with Stripe only when our record says no."""
+    status = get_user_subscription_status(primary_id)
+    if status.get("has_access"):
+        return status
+    with get_db() as conn:
+        row = conn.execute("SELECT email FROM users WHERE id = ?", (primary_id,)).fetchone()
+    if not row:
+        return status
+    try:
+        return reconcile_subscription_from_stripe(primary_id, row["email"])
+    except Exception:
+        return get_user_subscription_status(primary_id)
+
+
+def _household_result(fn):
+    try:
+        return fn()
+    except HouseholdError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.message)
 
 
 def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
@@ -560,7 +612,7 @@ def subscription_status(current_user: dict = Depends(get_current_user)) -> dict:
         except Exception:
             # Never let a Stripe lookup failure break the status check.
             pass
-    return status
+    return overlay_household_access(user_id, status, _primary_access_status)
 
 
 @app.post("/api/subscription/confirm")
@@ -570,6 +622,7 @@ def confirm_subscription(body: ConfirmCheckoutRequest, current_user: dict = Depe
     Used on return from hosted checkout so access does not depend on the webhook."""
     user_id = int(current_user["sub"])
     email = current_user["email"]
+    _reject_co_caregiver_billing(user_id)
     try:
         return confirm_checkout_session(body.session_id, user_id, email)
     except ValueError as e:
@@ -585,6 +638,7 @@ def checkout(body: CheckoutRequest, current_user: dict = Depends(get_current_use
     """Create a Stripe Checkout session for subscription. Returns checkout URL."""
     user_id = int(current_user["sub"])
     email = current_user["email"]
+    _reject_co_caregiver_billing(user_id)
 
     try:
         # Guard against duplicate charges: if the user already has a live subscription
@@ -609,6 +663,7 @@ def checkout(body: CheckoutRequest, current_user: dict = Depends(get_current_use
 def cancel_membership(current_user: dict = Depends(get_current_user)) -> dict:
     """Cancel the current user's membership at the end of the billing period."""
     user_id = int(current_user["sub"])
+    _reject_co_caregiver_billing(user_id)
     try:
         return cancel_subscription(user_id)
     except ValueError as e:
@@ -623,6 +678,7 @@ def cancel_membership(current_user: dict = Depends(get_current_user)) -> dict:
 def resume_membership(current_user: dict = Depends(get_current_user)) -> dict:
     """Undo a scheduled cancellation so the membership renews normally."""
     user_id = int(current_user["sub"])
+    _reject_co_caregiver_billing(user_id)
     try:
         return resume_subscription(user_id)
     except ValueError as e:
@@ -637,6 +693,7 @@ def resume_membership(current_user: dict = Depends(get_current_user)) -> dict:
 def billing_portal(body: BillingPortalRequest, current_user: dict = Depends(get_current_user)) -> dict:
     """Create a Stripe Billing Portal session. Returns portal URL."""
     user_id = int(current_user["sub"])
+    _reject_co_caregiver_billing(user_id)
     sub_info = get_user_subscription_status(user_id)
 
     # A user who paid but whose webhook was missed may not have a stored customer id
@@ -770,6 +827,7 @@ def delete_user(user_id: int, current_user: dict = Depends(require_admin)) -> Me
             raise HTTPException(status_code=404, detail="User not found")
 
         # Remove the user's owned data first, then the account itself.
+        delete_household_rows_for_user(conn, user_id)
         for table in ("gratitude_journal", "regulation_plans", "growth_moments", "password_resets"):
             conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
@@ -1077,7 +1135,7 @@ def save_regulation_plan(
 ) -> dict:
     """Save or update a regulation plan for a child."""
     import json
-    user_id = int(current_user["sub"])
+    user_id = plan_owner_id(int(current_user["sub"]))
     with get_db() as conn:
         existing = conn.execute(
             "SELECT id FROM regulation_plans WHERE user_id = ? AND child_name = ?",
@@ -1102,9 +1160,9 @@ def save_regulation_plan(
 def list_regulation_plans(
     current_user: dict = Depends(get_current_user),
 ) -> list[dict]:
-    """List all regulation plans for the current user."""
+    """List child plans for this household. A co-caregiver sees the account holder's plans."""
     import json
-    user_id = int(current_user["sub"])
+    user_id = plan_owner_id(int(current_user["sub"]))
     with get_db() as conn:
         rows = conn.execute(
             "SELECT id, child_name, plan_data, created_at, updated_at "
@@ -1128,8 +1186,8 @@ def delete_regulation_plan(
     plan_id: int,
     current_user: dict = Depends(get_current_user),
 ) -> MessageResponse:
-    """Delete a regulation plan (own plans only)."""
-    user_id = int(current_user["sub"])
+    """Delete a child plan belonging to this household."""
+    user_id = plan_owner_id(int(current_user["sub"]))
     with get_db() as conn:
         result = conn.execute(
             "DELETE FROM regulation_plans WHERE id = ? AND user_id = ?",
@@ -1241,3 +1299,93 @@ def save_page_content(body: dict, current_user: dict = Depends(require_admin)) -
     if not page or not section:
         raise HTTPException(400, "page and section are required")
     return upsert_page_content(page, section, content, content_type)
+
+
+# --- Household (one co-caregiver) and private learning plan ---
+
+
+class InviteRequest(BaseModel):
+    email: EmailStr
+
+
+class InviteTokenRequest(BaseModel):
+    token: str
+
+
+class LearningItemRequest(BaseModel):
+    type: str
+    id: str = ""
+    title: str
+    route: str = ""
+    note: str = ""
+
+
+class LearningPlanRequest(BaseModel):
+    items: List[LearningItemRequest]
+
+
+def _caller_name(user_id: int) -> str:
+    with get_db() as conn:
+        row = conn.execute("SELECT name FROM users WHERE id = ?", (user_id,)).fetchone()
+    return row["name"] if row else ""
+
+
+@app.get("/api/household")
+def get_household(current_user: dict = Depends(get_current_user)) -> dict:
+    """Who shares this household. Does not include journals or learning plans."""
+    return household_summary(int(current_user["sub"]))
+
+
+@app.post("/api/household/invite")
+def post_household_invite(body: InviteRequest, current_user: dict = Depends(get_current_user)) -> dict:
+    """Create a single-use invite link. Email it when Resend is configured."""
+    user_id = int(current_user["sub"])
+    created = _household_result(lambda: create_invite(user_id, body.email, _caller_name(user_id)))
+    invite_url = f"{APP_PUBLIC_URL}{created['invite_path']}"
+    email_sent = send_co_caregiver_invite_email(created["invite_email"], created["inviter_name"], invite_url)
+    created["email_sent"] = bool(email_sent)
+    return created
+
+
+@app.post("/api/household/invite/preview")
+def post_invite_preview(body: InviteTokenRequest) -> dict:
+    """Public check so the accept page can explain the invite. No account data beyond the invite."""
+    return preview_invite(body.token)
+
+
+@app.post("/api/household/accept")
+def post_accept_invite(body: InviteTokenRequest, current_user: dict = Depends(get_current_user)) -> dict:
+    """Link the signed-in account to the inviting household."""
+    user_id = int(current_user["sub"])
+    return _household_result(lambda: accept_invite(user_id, current_user["email"], body.token))
+
+
+@app.delete("/api/household/invite")
+def delete_pending_invite(current_user: dict = Depends(get_current_user)) -> dict:
+    """Revoke a pending invite so the link stops working."""
+    return _household_result(lambda: revoke_pending_invite(int(current_user["sub"])))
+
+
+@app.delete("/api/household/member")
+def delete_household_member(current_user: dict = Depends(get_current_user)) -> dict:
+    """Remove the co-caregiver. Their access to shared child plans ends immediately."""
+    return _household_result(lambda: remove_co_caregiver(int(current_user["sub"])))
+
+
+@app.post("/api/household/leave")
+def post_leave_household(current_user: dict = Depends(get_current_user)) -> dict:
+    """The co-caregiver leaves. Shared child plans drop off this login immediately."""
+    return _household_result(lambda: leave_household(int(current_user["sub"])))
+
+
+@app.get("/api/learning-plan")
+def get_my_learning_plan(current_user: dict = Depends(get_current_user)) -> dict:
+    """Private learning plan for this login only."""
+    return get_learning_plan(int(current_user["sub"]))
+
+
+@app.put("/api/learning-plan")
+def put_my_learning_plan(body: LearningPlanRequest, current_user: dict = Depends(get_current_user)) -> dict:
+    """Replace this login's learning plan. Never written to the co-caregiver's account."""
+    items = [item.model_dump() for item in body.items]
+    return _household_result(lambda: save_learning_plan(int(current_user["sub"]), items))

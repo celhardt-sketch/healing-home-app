@@ -4,6 +4,7 @@ Uses Resend's REST API over the stdlib (no extra dependency). If RESEND_API_KEY
 is not configured the functions no-op gracefully so account creation never fails
 because email is unavailable.
 """
+import html
 import json
 import logging
 import os
@@ -177,3 +178,53 @@ The Healing Home Approach - Elhardt Family Wellness LLC
 """
 
     return _send_email(to_email, subject, html, text)
+
+
+def send_co_caregiver_invite_email(to_email: str, inviter_name: str, invite_url: str) -> bool:
+    """Email a one-time co-caregiver invite. No-ops when Resend is not configured."""
+    inviter = (inviter_name or "").strip() or "A caregiver"
+    inviter_html = html.escape(inviter)
+    subject = "You are invited to a Healing Home Approach household"
+
+    html_body = f"""\
+<div style="font-family:Arial,Helvetica,sans-serif;color:#2d3142;line-height:1.5;max-width:560px;margin:0 auto;">
+  <h1 style="color:#4f6d8e;font-size:22px;">You are invited</h1>
+  <p><strong>{inviter_html}</strong> invited you to share child regulation plans in
+  <strong>The Healing Home Approach</strong>.</p>
+  <p>Create your own login with this email address, or sign in if you already have one.
+  You will accept the same disclaimer and terms as every caregiver. Billing stays with
+  {inviter_html}. You are not charged separately.</p>
+  <p>Child plans are shared. Your gratitude journal, growth moments, and My Learning Plan
+  stay private to your login.</p>
+  <p style="margin:24px 0;">
+    <a href="{invite_url}" style="background:#4f6d8e;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold;display:inline-block;">Accept invite</a>
+  </p>
+  <p style="font-size:13px;color:#6b7280;">Or paste this link into your browser. It works once and expires in 7 days.<br>
+  <a href="{invite_url}" style="color:#4f6d8e;">{invite_url}</a></p>
+  <p style="font-size:13px;color:#6b7280;margin-top:20px;">If you were not expecting this, you can ignore the email.</p>
+  <p style="font-size:12px;color:#6b7280;margin-top:28px;">
+    The Healing Home Approach&trade; &middot; Elhardt Family Wellness LLC
+  </p>
+</div>"""
+
+    text = f"""\
+You are invited
+
+{inviter} invited you to share child regulation plans in The Healing Home Approach.
+
+Create your own login with this email address, or sign in if you already have one.
+You will accept the same disclaimer and terms as every caregiver. Billing stays with
+{inviter}. You are not charged separately.
+
+Child plans are shared. Your gratitude journal, growth moments, and My Learning Plan
+stay private to your login.
+
+Open this link to accept. It works once and expires in 7 days.
+{invite_url}
+
+If you were not expecting this, you can ignore the email.
+
+The Healing Home Approach - Elhardt Family Wellness LLC
+"""
+
+    return _send_email(to_email, subject, html_body, text)

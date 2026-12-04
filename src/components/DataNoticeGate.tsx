@@ -12,6 +12,19 @@ function ackKey(featureKey: string): string {
   return `thha_data_notice_ack_${featureKey}`
 }
 
+function whoCanSee(featureKey: string): string {
+  if (featureKey === 'family_plan_shared' || featureKey === 'family_plan') {
+    return 'Child plans on My Family Plan are shared with a co-caregiver you invite, while that person has access. Your gratitude journal, growth moments, and My Learning Plan stay private to this login. They are not shown to other households, not used for advertising, and not shared outside your household.'
+  }
+  if (featureKey === 'growth_tracker_private' || featureKey === 'growth_tracker') {
+    return 'Growth moments stay private to this login. A co-caregiver who can see your child plans cannot see them. They are not shown to other users, not used for advertising, and not shared outside your account.'
+  }
+  if (featureKey === 'learning_plan') {
+    return 'My Learning Plan, including any notes you add, stays private to this login. A co-caregiver cannot see it. It is not shown to other users, not used for advertising, and not shared outside your account.'
+  }
+  return 'Only you, when you are signed in to your account, plus the limited service providers that host the app. It is not shown to other users, not used for advertising, and not shared externally.'
+}
+
 /**
  * Gates first-time access to a data-entry feature behind a plain-language data
  * notice and an acknowledgement checkbox. Once acknowledged, the choice is
@@ -61,9 +74,8 @@ export default function DataNoticeGate({ featureKey, title, children }: DataNoti
             <div>
               <p className="text-sm font-semibold text-charcoal m-0">Who can see it</p>
               <p className="text-sm text-charcoal-80 leading-relaxed m-0">
-                Only you, when you are signed in to your account, plus the limited service providers
-                that host the app. It is not shown to other users, not used for advertising, and not
-                shared externally. See our{' '}
+                {whoCanSee(featureKey)}{' '}
+                See our{' '}
                 <Link to="/privacy" className="text-slate-blue underline">Privacy Policy</Link> for details.
               </p>
             </div>

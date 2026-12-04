@@ -81,6 +81,13 @@ const dashboardSections: DashboardSection[] = [
         tone: 'navy',
       },
       {
+        title: 'My Learning Plan',
+        description: 'Articles and tools you want to come back to for yourself. Private to this login.',
+        icon: BookOpen,
+        href: '/learning-plan',
+        tone: 'purple',
+      },
+      {
         title: 'Growth Tracker',
         description: 'Log and celebrate your child\'s growth moments with positive reinforcement and weekly reflections',
         icon: TrendingUp,

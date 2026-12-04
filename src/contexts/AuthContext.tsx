@@ -18,6 +18,9 @@ interface SubscriptionInfo {
   plan_label?: string | null
   trial_ends_at?: string | null
   trial_used?: boolean
+  household_role?: 'owner' | 'co_caregiver'
+  can_manage_billing?: boolean
+  access_via_household?: boolean
 }
 
 interface AuthContextType {

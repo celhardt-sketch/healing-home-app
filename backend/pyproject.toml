@@ -5,6 +5,9 @@ description = "Backend API for The Healing Home Approach"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
+    # FastAPI 0.165 calls OpenTelemetry get_logger with positional arguments.
+    # opentelemetry-api 1.46 made those keyword-only, and every request then fails.
+    "opentelemetry-api>=1.44.0,<1.46",
     "uvicorn[standard]>=0.30.0",
     "pyjwt>=2.9.0",
     "pydantic>=2.9.0",

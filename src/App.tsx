@@ -16,6 +16,8 @@ import LearningCategory from './pages/LearningCategory'
 import LearningArticle from './pages/LearningArticle'
 import GrowthTracker from './pages/GrowthTracker'
 import FamilyPlan from './pages/FamilyPlan'
+import LearningPlan from './pages/LearningPlan'
+import AcceptInvite from './pages/AcceptInvite'
 import SafetyResources from './pages/SafetyResources'
 import MandatedReporterGuide from './pages/MandatedReporterGuide'
 import PrintablesVault from './pages/PrintablesVault'
@@ -69,6 +71,7 @@ const PAGES_WITHOUT_PUBLIC_STRIP = [
   '/learning',
   '/growth-tracker',
   '/family-plan',
+  '/learning-plan',
   '/printables',
   '/account',
   '/admin',
@@ -100,6 +103,7 @@ export default function App() {
         <Route path="/mandated-reporter-guide" element={<MandatedReporterGuide />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/invite/:token" element={<AcceptInvite />} />
 
         {/* Requires sign-in + active subscription */}
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
@@ -113,6 +117,7 @@ export default function App() {
         <Route path="/learning/:categorySlug/:articleSlug" element={<ProtectedRoute><LearningArticle /></ProtectedRoute>} />
         <Route path="/growth-tracker" element={<ProtectedRoute><GrowthTracker /></ProtectedRoute>} />
         <Route path="/family-plan" element={<ProtectedRoute><FamilyPlan /></ProtectedRoute>} />
+        <Route path="/learning-plan" element={<ProtectedRoute><LearningPlan /></ProtectedRoute>} />
         <Route path="/printables" element={<ProtectedRoute><PrintablesVault /></ProtectedRoute>} />
 
         {/* Requires sign-in only (billing management stays reachable if a subscription lapses) */}

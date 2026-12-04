@@ -18,6 +18,7 @@ os.environ.setdefault("JWT_SECRET", "local-dev-secret")
 os.environ.setdefault("ADMIN_SETUP_KEY", "local-admin-key")
 
 from app.database import _migrate_add_columns, get_db, init_db  # noqa: E402
+from app.household import init_household_tables  # noqa: E402
 from app.stripe_billing import (  # noqa: E402
     _handle_checkout_completed,
     _handle_subscription_deleted,
@@ -78,6 +79,7 @@ class EnvCase(unittest.TestCase):
         os.environ.pop("STRIPE_PRICE_ID_PRO", None)
         _unmapped_plan_sync.clear()
         init_db()
+        init_household_tables()
 
     def tearDown(self):
         for name, value in self._saved.items():

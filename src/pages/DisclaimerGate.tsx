@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { consumeAuthReturn } from '../lib/authReturn'
 import { Shield, AlertTriangle, Phone, CheckCircle } from 'lucide-react'
 
 export default function DisclaimerGate() {
@@ -51,7 +52,7 @@ export default function DisclaimerGate() {
     setLoading(false)
 
     if (result.ok) {
-      navigate('/dashboard')
+      navigate(consumeAuthReturn())
     } else {
       setError(result.error || 'Login failed')
     }
@@ -86,7 +87,7 @@ export default function DisclaimerGate() {
     setLoading(false)
 
     if (result.ok) {
-      navigate('/dashboard')
+      navigate(consumeAuthReturn())
     } else {
       setError(result.error || 'Registration failed')
       setRegisterStep('form')
