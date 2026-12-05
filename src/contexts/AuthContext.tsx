@@ -46,7 +46,7 @@ interface AuthContextType {
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ ok: boolean; error?: string }>
   requestPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string }>
   resetPassword: (token: string, newPassword: string) => Promise<{ ok: boolean; error?: string }>
-  createCheckoutSession: (planId?: string) => Promise<{ url: string | null; alreadySubscribed: boolean; error?: string }>
+  createCheckoutSession: (planId?: string, promoCode?: string) => Promise<{ url: string | null; alreadySubscribed: boolean; error?: string }>
   openBillingPortal: () => Promise<{ url: string | null; error?: string }>
   cancelSubscription: () => Promise<{ ok: boolean; error?: string }>
   resumeSubscription: () => Promise<{ ok: boolean; error?: string }>
@@ -274,7 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const createCheckoutSession = async (planId?: string): Promise<{ url: string | null; alreadySubscribed: boolean; error?: string }> => {
+  const createCheckoutSession = async (planId?: string, promoCode?: string): Promise<{ url: string | null; alreadySubscribed: boolean; error?: string }> => {
     const token = getAuthToken()
     if (!token) return { url: null, alreadySubscribed: false }
 
@@ -289,6 +289,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           success_url: `${window.location.origin}/dashboard?subscription=success&session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${window.location.origin}/access-gate?subscription=canceled`,
           ...(planId ? { plan: planId } : {}),
+          ...(promoCode ? { promo_code: promoCode } : {}),
         }),
       })
       if (res.ok) {

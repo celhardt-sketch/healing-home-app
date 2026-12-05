@@ -533,9 +533,18 @@ function UsersTab() {
   const [actionEmail, setActionEmail] = useState('')
   const [actionMsg, setActionMsg] = useState('')
   const [tempPassword, setTempPassword] = useState('')
+  const [promoLine, setPromoLine] = useState('Promo signups: loading...')
 
   useEffect(() => {
     apiGet('/api/admin/users').then(setUsers).catch(() => {}).finally(() => setLoading(false))
+    apiGet('/api/admin/promo-signups').then((data) => {
+      const counts = Array.isArray(data?.counts) ? data.counts as Array<{ code: string; signups: number }> : []
+      if (counts.length === 0) {
+        setPromoLine('Promo signups: none yet')
+        return
+      }
+      setPromoLine(`Promo signups: ${counts.map((row) => `${row.code} (${row.signups})`).join(', ')}`)
+    }).catch(() => setPromoLine('Promo signups: unavailable'))
   }, [])
 
   async function grantAccess() {
@@ -581,7 +590,8 @@ function UsersTab() {
   return (
     <div>
       <h3 className="text-lg font-bold text-charcoal mb-4">User Access Management</h3>
-      <p className="text-sm text-charcoal-70 mb-4">Stripe Integration: Webhook-based access granting</p>
+      <p className="text-sm text-charcoal-70 mb-2">Stripe Integration: Webhook-based access granting</p>
+      <p className="text-sm text-charcoal-70 mb-4">{promoLine}</p>
 
       <div className="flex gap-2 mb-4">
         <input type="email" value={actionEmail} onChange={(e) => setActionEmail(e.target.value)} placeholder="user@email.com"

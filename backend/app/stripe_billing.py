@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import stripe
 
 from .database import get_db
+from .promo import ALREADY_USED_MESSAGE, normalize_promo_code, require_monthly_promo
 
 
 def _as_dict(stripe_obj) -> dict:
@@ -159,10 +160,12 @@ def available_plans() -> list[dict]:
     return plans
 
 
-def user_can_start_trial(user: dict | None, plan_id: str, prior_subscription: bool) -> bool:
-    """One trial ever, and only on a family plan, for someone who has never subscribed."""
-    if offered_trial_days(plan_id) <= 0:
-        return False
+def user_eligible_for_trial(user: dict | None, prior_subscription: bool) -> bool:
+    """One trial ever, for someone who has never subscribed.
+
+    Shared by the family trial and flyer promo codes. A Stripe customer who
+    already has a subscription counts, even on a second account.
+    """
     if prior_subscription or not user:
         return False
     if user.get("trial_used"):
@@ -175,6 +178,24 @@ def user_can_start_trial(user: dict | None, plan_id: str, prior_subscription: bo
     return True
 
 
+def user_can_start_trial(user: dict | None, plan_id: str, prior_subscription: bool) -> bool:
+    """One trial ever, and only on a family plan, for someone who has never subscribed."""
+    if offered_trial_days(plan_id) <= 0:
+        return False
+    return user_eligible_for_trial(user, prior_subscription)
+
+
+def promo_block_reason(user_id: int) -> str | None:
+    """Why this account cannot start a promo trial, from our own row.
+
+    Checkout also checks Stripe so a second customer email cannot take another trial.
+    """
+    user = _load_user_billing(user_id)
+    if not user or user_eligible_for_trial(user, False):
+        return None
+    return ALREADY_USED_MESSAGE
+
+
 def build_checkout_params(
     user_email: str,
     user_id: int,
@@ -183,6 +204,7 @@ def build_checkout_params(
     plan_id: str,
     user: dict | None,
     prior_subscription: bool,
+    promo_code: str | None = None,
 ) -> dict:
     """Arguments for Checkout Session.create. Testable without calling Stripe."""
     price_id = resolve_price_id(plan_id)
@@ -196,6 +218,22 @@ def build_checkout_params(
         "metadata": {"user_id": str(user_id), "plan": plan_id},
         "subscription_data": {"metadata": {"user_id": str(user_id), "plan": plan_id}},
     }
+    code = (promo_code or "").strip()
+    if code:
+        # Promo trials are monthly only. Annual and professional stay paid.
+        # A card is still required so the plan can continue after the free months.
+        offer = require_monthly_promo(code, plan_id)
+        if not user_eligible_for_trial(user, prior_subscription):
+            raise ValueError(ALREADY_USED_MESSAGE)
+        params["payment_method_collection"] = "always"
+        params["subscription_data"]["trial_period_days"] = int(offer["trial_days"])
+        params["subscription_data"]["trial_settings"] = {
+            "end_behavior": {"missing_payment_method": "cancel"}
+        }
+        params["metadata"]["promo_code"] = offer["code"]
+        params["subscription_data"]["metadata"]["promo_code"] = offer["code"]
+        params["custom_text"] = {"submit": {"message": offer["message"]}}
+        return params
     if user_can_start_trial(user, plan_id, prior_subscription):
         # Default collection is already "always"; set it so a $0 trial still takes a card.
         params["payment_method_collection"] = "always"
@@ -249,6 +287,7 @@ def create_checkout_session(
     success_url: str,
     cancel_url: str,
     plan_id: str | None = None,
+    promo_code: str | None = None,
 ) -> str:
     """Create a Stripe Checkout session for a subscription. Returns the checkout URL."""
     init_stripe()
@@ -261,7 +300,7 @@ def create_checkout_session(
         # A Stripe lookup failure must not block checkout. Local trial flags still apply.
         prior = False
     params = build_checkout_params(
-        user_email, user_id, success_url, cancel_url, chosen, user, prior
+        user_email, user_id, success_url, cancel_url, chosen, user, prior, promo_code
     )
     session = stripe.checkout.Session.create(**params)
     return session.url
@@ -385,6 +424,7 @@ def _persist_subscription(
         subscription_plan = CASE WHEN ? IS NOT NULL THEN ? ELSE subscription_plan END,
         subscription_trial_ends_at = ?,
         trial_used = CASE WHEN COALESCE(trial_used, 0) = 1 OR ? = 1 THEN 1 ELSE 0 END,
+        promo_code = COALESCE(promo_code, ?),
         subscription_cancel_at_period_end = ?,
         subscription_ends_at = ?,
         subscription_updated_at = ?
@@ -397,6 +437,7 @@ def _persist_subscription(
         fields["plan"],
         fields["trial_ends_at"],
         fields["mark_trial_used"],
+        _promo_to_store(subscription),
         fields["cancel_at_period_end"],
         fields["ends_at"],
         now,
@@ -423,6 +464,25 @@ def _persist_subscription(
             params_head + params_tail,
         )
         conn.commit()
+
+
+def _stamp_promo(subscription: dict, metadata: dict | None) -> dict:
+    """Copy a checkout promo onto the subscription record we store."""
+    incoming = normalize_promo_code((metadata or {}).get("promo_code"))
+    if not incoming:
+        return subscription
+    current = normalize_promo_code((subscription.get("metadata") or {}).get("promo_code"))
+    if current:
+        return subscription
+    stamped = dict(subscription)
+    meta = dict(stamped.get("metadata") or {})
+    meta["promo_code"] = incoming
+    stamped["metadata"] = meta
+    return stamped
+
+
+def _promo_to_store(subscription: dict) -> str | None:
+    return normalize_promo_code((subscription.get("metadata") or {}).get("promo_code"))
 
 
 def _subscription_from_checkout_session(session: dict) -> tuple[str | None, dict | None]:
@@ -453,7 +513,7 @@ def _handle_checkout_completed(session: dict) -> None:
     subscription_id, subscription = _subscription_from_checkout_session(session)
     if subscription:
         _persist_subscription(
-            subscription,
+            _stamp_promo(subscription, session.get("metadata")),
             customer_id,
             "checkout",
             user_id=int(user_id) if user_id else None,
@@ -461,6 +521,7 @@ def _handle_checkout_completed(session: dict) -> None:
         )
         return
 
+    promo = normalize_promo_code((session.get("metadata") or {}).get("promo_code"))
     with get_db() as conn:
         # Same grant as before when Stripe cannot be read. Do not clobber a trial
         # status that customer.subscription.created already recorded.
@@ -473,9 +534,10 @@ def _handle_checkout_completed(session: dict) -> None:
                        THEN subscription_status
                        ELSE 'active'
                    END,
+                   promo_code = COALESCE(promo_code, ?),
                    subscription_updated_at = ?
                WHERE email = ? OR id = ?""",
-            (customer_id, subscription_id, datetime.now(timezone.utc).isoformat(),
+            (customer_id, subscription_id, promo, datetime.now(timezone.utc).isoformat(),
              customer_email, int(user_id) if user_id else -1),
         )
         conn.commit()
@@ -590,9 +652,15 @@ def confirm_checkout_session(session_id: str, user_id: int, user_email: str) -> 
     customer_id = session.get("customer")
     subscription_id, subscription = _subscription_from_checkout_session(session)
     if subscription:
-        _persist_subscription(subscription, customer_id, "user", user_id=user_id)
+        _persist_subscription(
+            _stamp_promo(subscription, session.get("metadata")),
+            customer_id,
+            "user",
+            user_id=user_id,
+        )
         return get_user_subscription_status(user_id)
 
+    promo = normalize_promo_code((session.get("metadata") or {}).get("promo_code"))
     with get_db() as conn:
         conn.execute(
             """UPDATE users
@@ -603,9 +671,10 @@ def confirm_checkout_session(session_id: str, user_id: int, user_email: str) -> 
                        THEN subscription_status
                        ELSE 'active'
                    END,
+                   promo_code = COALESCE(promo_code, ?),
                    subscription_updated_at = ?
                WHERE id = ?""",
-            (customer_id, subscription_id, datetime.now(timezone.utc).isoformat(), user_id),
+            (customer_id, subscription_id, promo, datetime.now(timezone.utc).isoformat(), user_id),
         )
         conn.commit()
 
