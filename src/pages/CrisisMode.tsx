@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ArrowLeft, AlertTriangle, Shield, Heart, Phone, Video, X } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
-import PublicBackLink from '../components/PublicBackLink'
 import GrowthStepMark from '../components/GrowthStepMark'
 import CourseLink from '../components/CourseLink'
 import SaveToPlanButton from '../components/SaveToPlanButton'
+import PageShell from '../components/PageShell'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -158,10 +158,9 @@ export default function CrisisMode() {
   // --- SCREEN: Safety Check ---
   if (flowStep === 'safety-check') {
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-2 flex items-center gap-2">
-            <PublicBackLink />
             <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-lg font-bold font-heading text-charcoal flex items-center gap-2 leading-tight">
               <AlertTriangle className="w-5 h-5 text-[#B23A32] shrink-0" />
@@ -207,14 +206,14 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
   // --- SCREEN: Emergency Services ---
   if (flowStep === 'emergency') {
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={startOver} className="text-charcoal hover:text-slate-blue">
@@ -289,14 +288,14 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
   // --- SCREEN: Caregiver Check-in ---
   if (flowStep === 'caregiver-checkin') {
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={startOver} className="text-charcoal hover:text-slate-blue">
@@ -367,14 +366,14 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
   // --- SCREEN: Overwhelmed ---
   if (flowStep === 'overwhelmed') {
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
@@ -448,14 +447,14 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
   // --- SCREEN: In Crisis ---
   if (flowStep === 'crisis-support') {
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
@@ -500,7 +499,7 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
@@ -510,7 +509,7 @@ export default function CrisisMode() {
     const parsed = parseCardContent(card.content)
 
     return (
-      <div className="page-shell">
+      <PageShell>
         <div className="bg-white border-b border-hairline">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <button onClick={() => setFlowStep('first-aid')} className="text-charcoal hover:text-slate-blue">
@@ -713,13 +712,13 @@ export default function CrisisMode() {
         </main>
 
         <SafetyFooter />
-      </div>
+      </PageShell>
     )
   }
 
   // --- SCREEN: First Aid Card Selection (age + behavior) ---
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <button onClick={() => setFlowStep('caregiver-checkin')} className="text-charcoal hover:text-slate-blue">
@@ -830,6 +829,6 @@ export default function CrisisMode() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

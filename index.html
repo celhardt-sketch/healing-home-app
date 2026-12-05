@@ -6,6 +6,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2A4B84" />
+    <meta name="thha-app-version" content="22" />
     <meta name="description" content="The Healing Home Approach - A trauma-informed psychoeducational support tool for foster and adoptive caregivers." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -19,8 +20,9 @@
       // this unregisters old SWs that don't have skipWaiting, reloads once,
       // and the new SW (with skipWaiting+clientsClaim) takes over cleanly.
       (function () {
-        var SW_VERSION = '21';
-        if (!('serviceWorker' in navigator)) return;
+        var versionMeta = document.querySelector('meta[name="thha-app-version"]');
+        var SW_VERSION = versionMeta && versionMeta.getAttribute('content');
+        if (!SW_VERSION || !('serviceWorker' in navigator)) return;
         var stored = localStorage.getItem('sw_version');
         if (stored === SW_VERSION) return;
         navigator.serviceWorker.getRegistrations().then(function (regs) {

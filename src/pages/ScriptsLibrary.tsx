@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, FileText, Search, Copy, Check, Filter, Video, AlertTriangle, ChevronDown, ChevronUp, Star } from 'lucide-react'
+import { FileText, Search, Copy, Check, Filter, Video, AlertTriangle, ChevronDown, ChevronUp, Star } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import CourseLink from '../components/CourseLink'
 import { useFavorites } from '../lib/useFavorites'
 import SaveToPlanButton from '../components/SaveToPlanButton'
+import PageShell from '../components/PageShell'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -63,12 +63,9 @@ export default function ScriptsLibrary() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
             <FileText className="w-5 h-5 text-slate-blue" />
@@ -258,6 +255,6 @@ export default function ScriptsLibrary() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

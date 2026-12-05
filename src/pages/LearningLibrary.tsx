@@ -8,6 +8,7 @@ import PageHeader from '../components/PageHeader'
 import IconTile from '../components/IconTile'
 import { CATEGORY_ART } from '../lib/categoryArt'
 import { useArticles, readingMinutes, slugify } from '../lib/learning'
+import PageShell from '../components/PageShell'
 
 const learningLandingIntro =
   'Understanding your own responses helps you show up better for your child.'
@@ -35,8 +36,8 @@ export default function LearningLibrary() {
   }, [categories, query])
 
   return (
-    <div className="page-shell">
-      <PageHeader title="Learning Library" backTo="/dashboard" backLabel="Back to dashboard" />
+    <PageShell>
+      <PageHeader title="Learning Library" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-6 flex items-start gap-4">
@@ -152,6 +153,6 @@ export default function LearningLibrary() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

@@ -1,6 +1,6 @@
 import { Phone, ExternalLink, Shield, AlertTriangle, Heart } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
-import PublicBackLink from '../components/PublicBackLink'
+import PageShell from '../components/PageShell'
 
 const urgentContacts = [
   {
@@ -55,10 +55,9 @@ const actionButtonClass =
 
 export default function SafetyResources() {
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
-          <PublicBackLink />
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2 leading-tight">
             <Phone className="w-5 h-5 text-[#B23A32] shrink-0" />
@@ -163,6 +162,6 @@ export default function SafetyResources() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

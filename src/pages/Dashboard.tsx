@@ -15,6 +15,7 @@ import { CourseLinkList, KeepLearningCallout } from '../components/CourseLink'
 import IconTile, { type IconTone } from '../components/IconTile'
 import { useAuth } from '../contexts/AuthContext'
 import { fetchHousehold } from '../lib/household'
+import PageShell from '../components/PageShell'
 
 interface DashboardCard {
   title: string
@@ -200,7 +201,7 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <InstallAppModal
         open={showInstall}
         closeLabel="Continue to app"
@@ -302,6 +303,6 @@ export default function Dashboard() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

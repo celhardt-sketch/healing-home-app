@@ -1,7 +1,7 @@
 import { useCallback, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, BookOpen, Download, FileText, Heart, RefreshCw, Shield, Wrench, CheckCircle,
+  BookOpen, Download, FileText, Heart, RefreshCw, Shield, Wrench, CheckCircle,
 } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
@@ -11,6 +11,7 @@ import {
   SAVED_TYPE_LABELS,
   type SavedItemType,
 } from '../lib/savedPlan'
+import PageShell from '../components/PageShell'
 import {
   getLearningPlan,
   learningItemsToSaved,
@@ -108,12 +109,9 @@ export default function LearningPlan() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-healing-purple" aria-hidden="true" />
@@ -207,6 +205,6 @@ export default function LearningPlan() {
         </DataNoticeGate>
       </main>
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

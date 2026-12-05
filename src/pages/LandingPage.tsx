@@ -8,6 +8,7 @@ import SafetyFooter from '../components/SafetyFooter'
 import IconTile, { type IconTone } from '../components/IconTile'
 import { usePublicPlans, isClassicMonthly, planIntervalLabel } from '../lib/plans'
 import { checkPromoCode, rememberPromoFromSearch, storedPromoCode, type PromoCheck } from '../lib/promoCode'
+import PageShell from '../components/PageShell'
 
 const PRICE = '$9.99'
 
@@ -125,7 +126,7 @@ export default function LandingPage() {
   }, [search])
 
   return (
-    <div className="page-shell">
+    <PageShell>
       {/* Nav */}
       <nav className="bg-white/90 backdrop-blur-sm border-b border-hairline sticky top-[var(--public-help-strip-height)] z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
@@ -444,6 +445,6 @@ export default function LandingPage() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

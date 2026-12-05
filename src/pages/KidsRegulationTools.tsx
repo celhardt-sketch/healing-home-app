@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader'
 import SaveToPlanButton from '../components/SaveToPlanButton'
 import { slugify } from '../lib/learning'
 import { kidsVideos } from '../lib/kidsVideos'
+import PageShell from '../components/PageShell'
 import {
   adminVideoMatchesAge,
   bySortOrder,
@@ -41,8 +42,8 @@ export default function KidsRegulationTools() {
   )
 
   return (
-    <div className="page-shell">
-      <PageHeader title="Regulation Tools for Kids" backTo="/dashboard" backLabel="Back to dashboard" />
+    <PageShell>
+      <PageHeader title="Regulation Tools for Kids" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-6">
@@ -202,6 +203,6 @@ export default function KidsRegulationTools() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

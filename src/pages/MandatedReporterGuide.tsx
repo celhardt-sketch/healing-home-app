@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Shield, Printer } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
-import PublicBackLink from '../components/PublicBackLink'
 import { useAuth } from '../contexts/AuthContext'
 import { getAuthToken } from '../lib/authToken'
+import PageShell from '../components/PageShell'
 
 interface StateHotline {
   number: string
@@ -27,11 +27,10 @@ export default function MandatedReporterGuide() {
   const signedIn = isAuthenticated || initializing || !!getAuthToken()
 
   return (
-    <div className="page-shell">
+    <PageShell>
       {/* App nav bar (kept for in-app navigation) */}
       <div className="bg-white border-b border-hairline print:hidden">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <PublicBackLink />
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <p className="th-h3 flex items-center gap-2 min-w-0">
             <Shield className="w-5 h-5 text-slate-blue" strokeWidth={2} />
@@ -447,7 +446,7 @@ export default function MandatedReporterGuide() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }
 

@@ -4,6 +4,7 @@ import { Users } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { rememberAuthReturn } from '../lib/authReturn'
 import { acceptInvite, previewInvite, type InvitePreview } from '../lib/household'
+import PageShell from '../components/PageShell'
 
 export default function AcceptInvite() {
   const { token } = useParams()
@@ -54,7 +55,7 @@ export default function AcceptInvite() {
   )
 
   return (
-    <div className="page-shell items-center justify-center p-4">
+    <PageShell className="items-center justify-center p-4">
       <main id="main-content" tabIndex={-1} className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
         <div className="text-center mb-5">
           <Users className="w-10 h-10 text-slate-blue mx-auto mb-2" aria-hidden="true" />
@@ -120,6 +121,6 @@ export default function AcceptInvite() {
           </div>
         )}
       </main>
-    </div>
+    </PageShell>
   )
 }

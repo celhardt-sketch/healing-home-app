@@ -4,6 +4,7 @@ import SafetyFooter from '../components/SafetyFooter'
 import PageHeader from '../components/PageHeader'
 import { CATEGORY_ART } from '../lib/categoryArt'
 import { useArticles, readingMinutes, slugify } from '../lib/learning'
+import PageShell from '../components/PageShell'
 
 export default function LearningCategory() {
   const { categorySlug } = useParams<{ categorySlug: string }>()
@@ -23,7 +24,7 @@ export default function LearningCategory() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <PageHeader title={category.name} backTo="/learning" backLabel="Back to Learning Library" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
@@ -74,6 +75,6 @@ export default function LearningCategory() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }
