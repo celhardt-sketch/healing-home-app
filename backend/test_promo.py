@@ -74,7 +74,8 @@ class PromoCheckoutTests(PromoCase):
         for code in ("HEALINGHOME2", "healinghome2", "  HealingHome2  "):
             params = self.params("monthly", code)
             self.assertEqual(params["line_items"], [{"price": PRICE_MONTH, "quantity": 1}])
-            self.assertEqual(params["payment_method_types"], ["card"])
+            self.assertEqual(params["allowed_payment_method_types"], ["card"])
+            self.assertNotIn("payment_method_types", params)
             self.assertEqual(params["payment_method_collection"], "always")
             self.assertEqual(params["subscription_data"]["trial_period_days"], 60)
             self.assertEqual(
