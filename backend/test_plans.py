@@ -424,6 +424,7 @@ class MigrationTests(unittest.TestCase):
         self.assertIn("subscription_plan", cols)
         self.assertIn("subscription_trial_ends_at", cols)
         self.assertIn("trial_used", cols)
+        self.assertIn("promo_code", cols)
 
     def test_existing_table_gains_columns_without_dropping_rows(self):
         conn = sqlite3.connect(":memory:")
@@ -440,6 +441,7 @@ class MigrationTests(unittest.TestCase):
         self.assertIn("subscription_plan", cols)
         self.assertIn("subscription_trial_ends_at", cols)
         self.assertIn("trial_used", cols)
+        self.assertIn("promo_code", cols)
         row = conn.execute("SELECT name, email, trial_used FROM users").fetchone()
         self.assertEqual(row[0], "Existing")
         self.assertEqual(row[1], "existing@example.com")

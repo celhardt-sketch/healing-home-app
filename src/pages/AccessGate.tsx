@@ -1,9 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Heart, CreditCard, ArrowRight } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import SafetyFooter from '../components/SafetyFooter'
+import { getAuthToken } from '../lib/authToken'
 import { usePublicPlans, isClassicMonthly, planIntervalLabel } from '../lib/plans'
+import {
+  checkPromoCode,
+  clearStoredPromo,
+  normalizePromoInput,
+  rememberPromoCode,
+  storedPromoCode,
+  type PromoCheck,
+} from '../lib/promoCode'
 
 function redirectTo(url: string) {
   window.location.assign(url)
@@ -17,6 +26,10 @@ export default function AccessGate() {
   const familyTrial = plans.some((plan) => plan.trial_days > 0)
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [codeInput, setCodeInput] = useState(() => storedPromoCode())
+  const [checkingCode, setCheckingCode] = useState(false)
+  const [offer, setOffer] = useState<PromoCheck | null>(null)
+  const [promoMessage, setPromoMessage] = useState('')
   const returning = Boolean(subscription.trial_used) || (subscription.status !== 'none' && subscription.status !== '')
   const trialForVisitor = familyTrial && !returning
   const cancelNote = !trialForVisitor
@@ -25,11 +38,73 @@ export default function AccessGate() {
       ? "Cancel anytime in Account Settings before your trial ends and you won't be charged."
       : "On a family plan, cancel anytime in Account Settings before your trial ends and you won't be charged."
 
+  useEffect(() => {
+    const stored = storedPromoCode()
+    if (!stored) return
+    let cancelled = false
+    checkPromoCode(stored, getAuthToken()).then((result) => {
+      if (cancelled) return
+      if (result.valid && result.code) {
+        setOffer(result)
+        setCodeInput(result.code)
+        setPromoMessage('')
+      } else {
+        setOffer(null)
+        setCodeInput(stored)
+        setPromoMessage(result.message)
+      }
+    }).catch(() => {
+      if (!cancelled) {
+        setPromoMessage('We could not check that code just now. Please try again in a moment.')
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  const applyCode = async () => {
+    const code = normalizePromoInput(codeInput)
+    if (!code) {
+      setOffer(null)
+      setPromoMessage('Enter the code from your flyer, then tap Apply.')
+      return
+    }
+    setCheckingCode(true)
+    setPromoMessage('')
+    setError('')
+    try {
+      const result = await checkPromoCode(code, getAuthToken())
+      if (result.valid && result.code) {
+        rememberPromoCode(result.code)
+        setCodeInput(result.code)
+        setOffer(result)
+        setPromoMessage('')
+      } else {
+        setOffer(null)
+        setPromoMessage(result.message)
+      }
+    } catch {
+      setOffer(null)
+      setPromoMessage('We could not check that code just now. Please try again in a moment.')
+    } finally {
+      setCheckingCode(false)
+    }
+  }
+
+  const clearOffer = () => {
+    clearStoredPromo()
+    setOffer(null)
+    setCodeInput('')
+    setPromoMessage('')
+  }
+
   const handleSubscribe = async (planId?: string) => {
-    setLoadingPlan(planId || 'monthly')
+    const chosenPlan = offer ? 'monthly' : planId
+    setLoadingPlan(chosenPlan || 'monthly')
     setError('')
 
-    const result = await createCheckoutSession(planId)
+    const result = await createCheckoutSession(chosenPlan, offer?.code)
     if (result.alreadySubscribed) {
       // Already paying. Don't charge again; send them into the app.
       navigate('/dashboard')
@@ -99,13 +174,78 @@ export default function AccessGate() {
             </p>
           )}
 
+          <form
+            className="mb-4 text-left"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void applyCode()
+            }}
+          >
+            <label htmlFor="promo-code" className="block text-sm font-medium text-charcoal mb-2">
+              Have a code?
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="promo-code"
+                value={codeInput}
+                onChange={(event) => {
+                  const next = event.target.value
+                  setCodeInput(next)
+                  if (offer && normalizePromoInput(next) !== offer.code) setOffer(null)
+                }}
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Enter your code"
+                className="min-w-0 flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm"
+              />
+              <button
+                type="submit"
+                disabled={checkingCode || loadingPlan !== null}
+                className="shrink-0 px-4 py-2 rounded-lg bg-slate-blue text-white text-sm font-medium disabled:opacity-50"
+              >
+                {checkingCode ? 'Checking...' : 'Apply'}
+              </button>
+            </div>
+            {offer && (
+              <div className="mt-3 p-3 bg-sky-blue-bg border border-sky-blue/40 rounded-lg" aria-live="polite">
+                <p className="text-sm font-semibold text-slate-blue">Your code {offer.code} is applied.</p>
+                <p className="text-sm text-charcoal mt-1">{offer.message}</p>
+              </div>
+            )}
+            {!offer && promoMessage && (
+              <p className="mt-2 text-sm text-charcoal-80" aria-live="polite">{promoMessage}</p>
+            )}
+          </form>
+
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
               {error}
             </div>
           )}
 
-          {classic ? (
+          {offer ? (
+            <>
+              <button
+                onClick={() => handleSubscribe('monthly')}
+                disabled={loadingPlan !== null}
+                className="btn-primary w-full disabled:opacity-50"
+              >
+                <CreditCard className="w-5 h-5" />
+                {loadingPlan ? 'Redirecting to checkout...' : offer.trial_days === 60 ? 'Start 2 months free' : 'Start your free trial'}
+              </button>
+              <p className="text-sm text-charcoal-70 mt-3">
+                A card is saved now so your plan can continue. You are not charged today.
+              </p>
+              <button
+                type="button"
+                onClick={clearOffer}
+                className="mt-3 text-sm text-slate-blue underline"
+              >
+                Choose a different plan
+              </button>
+            </>
+          ) : classic ? (
             <>
               <button
                 onClick={() => handleSubscribe()}

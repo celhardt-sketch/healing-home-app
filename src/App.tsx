@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
+import { rememberPromoFromSearch } from './lib/promoCode'
 import { AuthProvider } from './contexts/AuthContext'
 import CrisisBanner from './components/CrisisBanner'
 import LandingPage from './pages/LandingPage'
@@ -84,7 +85,8 @@ function isSignedInAppPage(pathname: string) {
 }
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  rememberPromoFromSearch(search)
   const showCrisisStrip = !isSignedInAppPage(pathname)
 
   return (

@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Shield, BookOpen, Heart, Users, ClipboardList,
   FileText, Phone, Printer, CheckCircle, Sparkles
@@ -6,6 +7,7 @@ import {
 import SafetyFooter from '../components/SafetyFooter'
 import IconTile, { type IconTone } from '../components/IconTile'
 import { usePublicPlans, isClassicMonthly, planIntervalLabel } from '../lib/plans'
+import { checkPromoCode, rememberPromoFromSearch, storedPromoCode, type PromoCheck } from '../lib/promoCode'
 
 const PRICE = '$9.99'
 
@@ -104,6 +106,23 @@ export default function LandingPage() {
   const trialPlan = plans.find((plan) => plan.trial_days > 0)
   const familyTrial = Boolean(trialPlan)
   const trialDays = trialPlan?.trial_days ?? 0
+  const { search } = useLocation()
+  const [promoOffer, setPromoOffer] = useState<PromoCheck | null>(null)
+
+  useEffect(() => {
+    rememberPromoFromSearch(search)
+    const code = storedPromoCode()
+    let cancelled = false
+    const pending = code ? checkPromoCode(code) : Promise.resolve(null)
+    pending.then((result) => {
+      if (!cancelled) setPromoOffer(result && result.valid ? result : null)
+    }).catch(() => {
+      if (!cancelled) setPromoOffer(null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [search])
 
   return (
     <div className="page-shell">
@@ -170,6 +189,12 @@ export default function LandingPage() {
               Sign In
             </button>
           </div>
+          {promoOffer && (
+            <div id="saved-promo" className="mb-4 max-w-xl rounded-xl bg-sky-blue-bg border border-sky-blue/40 px-4 py-3 text-left">
+              <p className="text-sm font-semibold text-slate-blue">Your code {promoOffer.code} is saved.</p>
+              <p className="text-sm text-charcoal mt-1">{promoOffer.message}</p>
+            </div>
+          )}
           <p className={`inline-flex items-center gap-2 text-sm font-medium text-charcoal-80 bg-white/70 backdrop-blur border border-gray-100 rounded-full px-4 py-1.5 ${familyTrial ? 'mb-3' : 'mb-6'}`}>
             <span className="text-slate-blue font-bold">
               {classic || plans.some((plan) => plan.id === 'monthly') ? `${PRICE}/month` : `${plans[0].amount_display}/${planIntervalLabel(plans[0])}`}

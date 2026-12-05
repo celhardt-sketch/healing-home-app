@@ -37,7 +37,9 @@ from .stripe_billing import (
     reconcile_subscription_from_stripe,
     available_plans,
     remember_plan_from_stripe,
+    promo_block_reason,
 )
+from .promo import describe_promo
 from .content import (
     init_content_tables,
     _migrate_content_tables,
@@ -301,6 +303,16 @@ def get_current_user(authorization: str = Header(...)) -> dict:
         raise HTTPException(status_code=401, detail="Session ended. Please sign in again.")
 
     return payload
+
+
+def optional_current_user(authorization: Optional[str] = Header(default=None)) -> Optional[dict]:
+    """Auth when a token is present. A missing or stale token stays anonymous."""
+    if not authorization:
+        return None
+    try:
+        return get_current_user(authorization)
+    except HTTPException:
+        return None
 
 
 def _reject_co_caregiver_billing(user_id: int) -> None:
@@ -681,6 +693,7 @@ class CheckoutRequest(BaseModel):
     success_url: str
     cancel_url: str
     plan: Optional[str] = None
+    promo_code: Optional[str] = None
 
 
 class BillingPortalRequest(BaseModel):
@@ -734,6 +747,30 @@ def confirm_subscription(body: ConfirmCheckoutRequest, current_user: dict = Depe
         raise HTTPException(status_code=500, detail=f"Confirmation error: {str(e)}")
 
 
+@app.get("/api/promo")
+def check_promo(
+    code: str = "",
+    current_user: Optional[dict] = Depends(optional_current_user),
+) -> dict:
+    """Tell the paywall whether a flyer code can start the monthly free months.
+
+    Checkout checks the code again. This does not grant access.
+    """
+    result = describe_promo(code)
+    if not result["valid"] or not current_user:
+        return result
+    user_id = int(current_user["sub"])
+    if is_co_caregiver(user_id):
+        return {
+            "valid": False,
+            "message": "Billing stays with the account holder. A co-caregiver is not billed separately.",
+        }
+    reason = promo_block_reason(user_id)
+    if reason:
+        return {"valid": False, "message": reason}
+    return result
+
+
 @app.post("/api/subscription/checkout")
 def checkout(body: CheckoutRequest, current_user: dict = Depends(get_current_user)) -> dict:
     """Create a Stripe Checkout session for subscription. Returns checkout URL."""
@@ -749,7 +786,12 @@ def checkout(body: CheckoutRequest, current_user: dict = Depends(get_current_use
             return {"checkout_url": None, "already_subscribed": True}
 
         url = create_checkout_session(
-            email, user_id, body.success_url, body.cancel_url, plan_id=body.plan
+            email,
+            user_id,
+            body.success_url,
+            body.cancel_url,
+            plan_id=body.plan,
+            promo_code=body.promo_code,
         )
         return {"checkout_url": url, "already_subscribed": False}
     except ValueError as e:
@@ -980,6 +1022,27 @@ def list_users(current_user: dict = Depends(require_admin)) -> list[dict]:
         }
         for r in rows
     ]
+
+
+@app.get("/api/admin/promo-signups")
+def promo_signup_counts(current_user: dict = Depends(require_admin)) -> dict:
+    """Read-only count of accounts that finished checkout with a promo code."""
+    if not current_user:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    with get_db() as conn:
+        rows = conn.execute(
+            """SELECT promo_code, COUNT(*) AS signups
+               FROM users
+               WHERE promo_code IS NOT NULL AND TRIM(promo_code) != ''
+               GROUP BY promo_code
+               ORDER BY signups DESC, promo_code ASC"""
+        ).fetchall()
+    return {
+        "counts": [
+            {"code": row["promo_code"], "signups": row["signups"]}
+            for row in rows
+        ]
+    }
 
 
 @app.get("/api/admin/webhook-events")

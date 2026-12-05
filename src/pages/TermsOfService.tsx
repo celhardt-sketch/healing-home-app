@@ -54,6 +54,7 @@ export default function TermsOfService() {
             <section>
               <h2 className="text-xl font-bold font-heading text-charcoal mb-3">4. Subscription, Payment, and Cancellation</h2>
               <p>Family subscriptions are billed through Stripe. The monthly plan is $9.99 per month. An annual family plan at $99 per year is available when it is offered at checkout. A person who has not already started a trial, and who has not already had a subscription, may receive one 7-day free trial on a family plan when that trial is offered at checkout. A card is collected when the trial starts.</p>
+              <p className="mt-2">A family offer code, when it is still valid, gives 60 days free on the monthly plan only. It does not apply to an annual plan or a professional plan. A card is collected when that offer starts. Free for 2 months, then $9.99/month. Cancel anytime before then and you won't be charged.</p>
               <p className="mt-2">If you do not cancel before the trial ends, the plan you chose becomes a paid subscription and your card is charged $9.99 for the monthly plan or $99 for the annual plan. You can cancel before the trial ends in Account Settings (Cancel Membership) or in the Stripe billing portal (Manage Billing), and you will not be charged. After a paid period has started, cancelling stops future charges. Access continues until the end of the current billing period. No Refunds. We reserve the right to change subscription pricing at any time.</p>
             </section>
 

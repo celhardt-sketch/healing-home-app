@@ -25,6 +25,7 @@ def init_db() -> None:
             subscription_plan TEXT,
             subscription_trial_ends_at TEXT,
             trial_used INTEGER DEFAULT 0,
+            promo_code TEXT,
             token_version INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT (datetime('now')),
             updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -100,6 +101,7 @@ def _migrate_add_columns(conn: sqlite3.Connection) -> None:
         ("subscription_plan", "TEXT"),
         ("subscription_trial_ends_at", "TEXT"),
         ("trial_used", "INTEGER DEFAULT 0"),
+        ("promo_code", "TEXT"),
         # Bumped when a password changes so older access tokens stop working.
         ("token_version", "INTEGER NOT NULL DEFAULT 0"),
     ]
