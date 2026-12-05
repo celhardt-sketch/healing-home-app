@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, TrendingUp, Plus, Star, Calendar, Trash2, BarChart3 } from 'lucide-react'
+import { TrendingUp, Plus, Star, Calendar, Trash2, BarChart3 } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import DataNoticeGate from '../components/DataNoticeGate'
 import { getAuthToken } from '../lib/authToken'
+import PageShell from '../components/PageShell'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -201,13 +201,10 @@ export default function GrowthTracker() {
   const totalInRange = filteredMoments.length
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
             <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-green-deep" />
@@ -426,6 +423,6 @@ export default function GrowthTracker() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

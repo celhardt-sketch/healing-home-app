@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader'
 import IconTile from '../components/IconTile'
 import SaveToPlanButton from '../components/SaveToPlanButton'
 import { printables } from '../lib/printables'
+import PageShell from '../components/PageShell'
 import {
   bySortOrder,
   downloadLabel,
@@ -80,8 +81,8 @@ export default function PrintablesVault() {
   })
 
   return (
-    <div className="page-shell">
-      <PageHeader title="Printables Library" backTo="/dashboard" backLabel="Back to dashboard" />
+    <PageShell>
+      <PageHeader title="Printables Library" />
 
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
         <div className="text-center mb-8">
@@ -167,6 +168,6 @@ export default function PrintablesVault() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

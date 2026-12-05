@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { consumeAuthReturn } from '../lib/authReturn'
 import { Shield, AlertTriangle, Phone, CheckCircle } from 'lucide-react'
+import PageShell from '../components/PageShell'
 
 export default function DisclaimerGate() {
   const { acceptDisclaimer, signIn, register } = useAuth()
@@ -103,7 +104,7 @@ export default function DisclaimerGate() {
   // below, which must be accepted before an account is created.
   if (!(isRegister && registerStep === 'terms')) {
     return (
-      <div className="page-shell items-center justify-center p-4">
+      <PageShell className="items-center justify-center p-4">
         <main id="main-content" tabIndex={-1} className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
           <div className="text-center mb-6">
             <img src="/logo.png" alt="The Healing Home Approach" className="h-16 w-auto mx-auto mb-4" />
@@ -232,12 +233,12 @@ export default function DisclaimerGate() {
             </Link>
           </div>
         </main>
-      </div>
+      </PageShell>
     )
   }
 
   return (
-    <div className="page-shell items-center justify-center p-4">
+    <PageShell className="items-center justify-center p-4">
       <main id="main-content" tabIndex={-1} className="max-w-3xl w-full bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
         <div className="text-center p-8 pb-6">
           <img src="/logo.png" alt="The Healing Home Approach" className="h-20 w-auto mx-auto mb-4" />
@@ -368,6 +369,6 @@ export default function DisclaimerGate() {
           </p>
         </div>
       </main>
-    </div>
+    </PageShell>
   )
 }

@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Users, Bell, Video, Mail, Webhook, FileText, BookOpen, Printer, Heart, Plus, Trash2, Edit2, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Users, Bell, Video, Mail, Webhook, FileText, BookOpen, Printer, Heart, Plus, Trash2, Edit2, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { getAuthToken } from '../lib/authToken'
+import PageShell from '../components/PageShell'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
@@ -92,33 +93,29 @@ export default function AdminDashboard() {
 
   if (isAdmin === null) {
     return (
-      <div className="page-shell items-center justify-center">
+      <PageShell className="items-center justify-center">
         <main id="main-content" tabIndex={-1}>
           <p className="text-sm text-charcoal-70">Loading...</p>
         </main>
-      </div>
+      </PageShell>
     )
   }
 
   if (!isAdmin) {
     return (
-      <div className="page-shell items-center justify-center">
+      <PageShell className="items-center justify-center">
         <main id="main-content" tabIndex={-1} className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm text-center max-w-md">
           <h2 className="text-xl font-bold font-heading text-charcoal mb-2">Access Denied</h2>
-          <p className="text-sm text-charcoal-70 mb-4">This page is restricted to administrators only.</p>
-          <Link to="/dashboard" className="text-slate-blue hover:underline text-sm font-medium">Back to Dashboard</Link>
+          <p className="text-sm text-charcoal-70">This page is restricted to administrators only.</p>
         </main>
-      </div>
+      </PageShell>
     )
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <div>
             <h1 className="text-xl font-bold font-heading text-charcoal">The Healing Home Approach Admin</h1>
@@ -156,7 +153,7 @@ export default function AdminDashboard() {
           {activeTab === 'notifications' && <NotificationsTab />}
         </div>
       </main>
-    </div>
+    </PageShell>
   )
 }
 

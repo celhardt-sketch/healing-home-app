@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Heart, Play, BookOpen, Coffee, Moon, Shield, ChevronDown, ChevronUp, Phone, AlertTriangle, Pen, Save, Calendar, Trash2, Check } from 'lucide-react'
+import { Heart, Play, BookOpen, Coffee, Moon, Shield, ChevronDown, ChevronUp, Phone, AlertTriangle, Pen, Save, Calendar, Trash2, Check } from 'lucide-react'
 import SafetyFooter from '../components/SafetyFooter'
 import CourseLink from '../components/CourseLink'
 import { getAuthToken } from '../lib/authToken'
+import PageShell from '../components/PageShell'
 import {
   bySortOrder,
   fetchActiveVideos,
@@ -393,12 +394,9 @@ export default function CaregiverSupport() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
           <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
           <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
             <Heart className="w-5 h-5 text-green-deep" />
@@ -1146,6 +1144,6 @@ export default function CaregiverSupport() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

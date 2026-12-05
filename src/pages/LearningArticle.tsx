@@ -8,6 +8,7 @@ import PageHeader from '../components/PageHeader'
 import { useArticles, readingMinutes, slugify, splitLines } from '../lib/learning'
 import { ARTICLE_MODULES, COURSES, LOGIN_NOTE } from '../lib/courses'
 import SaveToPlanButton from '../components/SaveToPlanButton'
+import PageShell from '../components/PageShell'
 
 export default function LearningArticle() {
   const { categorySlug, articleSlug } = useParams<{ categorySlug: string; articleSlug: string }>()
@@ -37,7 +38,7 @@ export default function LearningArticle() {
   const nextArticle = idx >= 0 && idx < category.articles.length - 1 ? category.articles[idx + 1] : null
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <PageHeader
         title={category.name}
         titleAs="p"
@@ -134,6 +135,6 @@ export default function LearningArticle() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

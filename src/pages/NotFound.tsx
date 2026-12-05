@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Home, ArrowLeft } from 'lucide-react'
+import PageShell from '../components/PageShell'
 
 export default function NotFound() {
   return (
-    <div className="page-shell items-center justify-center p-4">
+    <PageShell className="items-center justify-center p-4">
       <main id="main-content" tabIndex={-1} className="text-center max-w-md">
         <div className="w-20 h-20 bg-sky-blue-bg rounded-full flex items-center justify-center mx-auto mb-6">
           <Home className="w-10 h-10 text-slate-blue" />
@@ -21,6 +22,6 @@ export default function NotFound() {
           </Link>
         </div>
       </main>
-    </div>
+    </PageShell>
   )
 }

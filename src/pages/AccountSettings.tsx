@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Settings, User, Bell, Shield, LogOut, Save, Mail, Lock, CreditCard, Smartphone } from 'lucide-react'
+import { Settings, User, Bell, Shield, LogOut, Save, Mail, Lock, CreditCard, Smartphone } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import SafetyFooter from '../components/SafetyFooter'
 import InstallAppModal from '../components/InstallAppModal'
 import { usePublicPlans, isClassicMonthly } from '../lib/plans'
 import CaregiversPanel from '../components/CaregiversPanel'
+import PageShell from '../components/PageShell'
+import TechHelp from '../components/TechHelp'
 
 export default function AccountSettings() {
   const { user, signOut, subscription, openBillingPortal, changePassword, cancelSubscription, resumeSubscription } = useAuth()
@@ -96,13 +98,10 @@ export default function AccountSettings() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <div className="bg-white border-b border-hairline">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" aria-label="Back to dashboard" className="text-charcoal hover:text-slate-blue">
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
             <img src="/logo.png" alt="The Healing Home Approach" className="h-14 w-auto shrink-0" />
             <h1 className="text-xl font-bold font-heading text-charcoal flex items-center gap-2">
               <Settings className="w-5 h-5 text-slate-blue" />
@@ -132,6 +131,8 @@ export default function AccountSettings() {
               Add to Home Screen
             </button>
           </div>
+
+          <TechHelp variant="card" />
 
           {/* Profile */}
           <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
@@ -447,6 +448,6 @@ export default function AccountSettings() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }

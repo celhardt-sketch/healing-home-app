@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import SafetyFooter from '../components/SafetyFooter'
 import { getAuthToken } from '../lib/authToken'
 import { usePublicPlans, isClassicMonthly, planIntervalLabel } from '../lib/plans'
+import PageShell from '../components/PageShell'
 import {
   checkPromoCode,
   clearStoredPromo,
@@ -119,7 +120,7 @@ export default function AccessGate() {
   }
 
   return (
-    <div className="page-shell">
+    <PageShell>
       <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-[var(--public-help-strip-height)] z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
@@ -319,6 +320,6 @@ export default function AccessGate() {
       </main>
 
       <SafetyFooter />
-    </div>
+    </PageShell>
   )
 }
