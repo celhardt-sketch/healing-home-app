@@ -210,7 +210,9 @@ def build_checkout_params(
     price_id = resolve_price_id(plan_id)
     params = {
         "mode": "subscription",
-        "payment_method_types": ["card"],
+        # Stripe API 2026-09-30.endive rejects payment_method_types on Checkout.
+        # allowed_payment_method_types keeps this session on cards.
+        "allowed_payment_method_types": ["card"],
         "customer_email": user_email.strip().lower(),
         "line_items": [{"price": price_id, "quantity": 1}],
         "success_url": success_url,

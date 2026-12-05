@@ -163,7 +163,8 @@ class CheckoutParamTests(EnvCase):
     def test_monthly_without_annual_matches_todays_checkout(self):
         params = self.params("monthly")
         self.assertEqual(params["mode"], "subscription")
-        self.assertEqual(params["payment_method_types"], ["card"])
+        self.assertEqual(params["allowed_payment_method_types"], ["card"])
+        self.assertNotIn("payment_method_types", params)
         self.assertEqual(params["customer_email"], "caregiver@example.com")
         self.assertEqual(params["line_items"], [{"price": PRICE_MONTH, "quantity": 1}])
         self.assertNotIn("payment_method_collection", params)
