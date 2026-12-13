@@ -34,8 +34,11 @@ export default function KidsRegulationTools() {
     return () => { cancelled = true }
   }, [])
 
+  // A video tagged "All ages" stays in every age filter, same as admin videos.
   const visibleVideos =
-    ageFilter === 'All ages' ? kidsVideos : kidsVideos.filter((v) => v.ageTag === ageFilter)
+    ageFilter === 'All ages'
+      ? kidsVideos
+      : kidsVideos.filter((v) => v.ageTag === ageFilter || v.ageTag === 'All ages')
   const visibleAdmin = bySortOrder(adminVideos).filter(
     (video) => videoPlacement(video.section) === 'kids' && adminVideoMatchesAge(video.age_group, ageFilter),
   )
@@ -84,33 +87,62 @@ export default function KidsRegulationTools() {
             const slug = slugify(video.title)
             return (
             <div key={video.title} id={slug} className="surface-card overflow-hidden">
-              <div className="aspect-video bg-black">
-                <iframe
-                  src={video.embedUrl}
-                  title={`Play ${video.title} video`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full"
-                />
-              </div>
+              {video.fileUrl ? (
+                <div className={video.portrait ? 'bg-black flex justify-center' : 'aspect-video bg-black'}>
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    src={video.fileUrl}
+                    title={`Play ${video.title} video`}
+                    className={
+                      video.portrait
+                        ? 'aspect-[9/16] w-full max-w-sm max-h-[70vh] object-contain bg-black'
+                        : 'w-full h-full'
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="aspect-video bg-black">
+                  <iframe
+                    src={video.embedUrl}
+                    title={`Play ${video.title} video`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                </div>
+              )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <h3 className="text-lg font-bold font-heading text-charcoal">{video.title}</h3>
                   <span className="text-xs bg-navy-tint text-slate-blue px-2 py-1 rounded-full shrink-0">{video.ageTag}</span>
                 </div>
+                {video.duration ? (
+                  <p className="text-xs text-charcoal-70 mb-2">{video.duration}</p>
+                ) : null}
                 <p className="text-sm text-charcoal-80 leading-relaxed mb-2">{video.description}</p>
-                <p className="text-sm text-muted">
-                  Video from{' '}
-                  <a
-                    href={video.channelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-slate-blue underline"
-                  >
-                    {video.channelName}
-                  </a>
-                  {' '}on YouTube.
-                </p>
+                {video.disclaimer ? (
+                  <p className="text-xs leading-relaxed text-charcoal-70 mb-2">{video.disclaimer}</p>
+                ) : null}
+                {video.fileUrl ? (
+                  <p className="text-sm text-muted">
+                    Video from <span className="font-semibold text-slate-blue">{video.source}</span>.
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted">
+                    Video from{' '}
+                    <a
+                      href={video.channelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-slate-blue underline"
+                    >
+                      {video.channelName}
+                    </a>
+                    {' '}on YouTube.
+                  </p>
+                )}
                 <p className="text-[13px] leading-5 text-muted mt-1">Source: {video.source}</p>
                 <SaveToPlanButton
                   className="btn-primary mt-4 w-full"
