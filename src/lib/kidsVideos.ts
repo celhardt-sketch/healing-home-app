@@ -18,6 +18,11 @@ export interface KidsVideo {
   duration?: string
   /** Short safety line under the description. */
   disclaimer?: string
+  /**
+   * Page anchor. Set only when another video already uses the same title,
+   * so each card keeps its own link.
+   */
+  slug?: string
 }
 
 export const kidsVideos: KidsVideo[] = [
@@ -34,6 +39,22 @@ export const kidsVideos: KidsVideo[] = [
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/grounding-54321.mp4',
     portrait: true,
+  },
+  {
+    title: 'Body Scan',
+    source: 'The Healing Home Approach',
+    channelName: 'The Healing Home Approach',
+    channelUrl: '',
+    description:
+      'A gentle body scan to do together, from a soft face to wiggly toes. You can skip any part, keep your eyes open, or wiggle and look around if anything feels uncomfortable. Whatever you notice is okay.',
+    ageTag: 'All ages',
+    duration: '96 seconds',
+    disclaimer:
+      'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
+    fileUrl: '/videos/body-scan.mp4',
+    portrait: true,
+    // The Smiling Mind YouTube video is also titled Body Scan.
+    slug: 'body-scan-together',
   },
   {
     title: 'Belly Breathing',
