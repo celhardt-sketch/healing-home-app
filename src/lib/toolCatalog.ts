@@ -123,7 +123,7 @@ async function buildCatalog(): Promise<CatalogItem[]> {
   })
 
   for (const video of kidsVideos) {
-    const slug = slugify(video.title)
+    const slug = video.slug || slugify(video.title)
     items.push({
       type: 'regulationTools',
       id: slug,

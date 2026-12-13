@@ -84,9 +84,9 @@ export default function KidsRegulationTools() {
 
         <div className="grid sm:grid-cols-2 gap-5">
           {visibleVideos.map((video) => {
-            const slug = slugify(video.title)
+            const slug = video.slug || slugify(video.title)
             return (
-            <div key={video.title} id={slug} className="surface-card overflow-hidden">
+            <div key={video.fileUrl || video.embedUrl || video.title} id={slug} className="surface-card overflow-hidden">
               {video.fileUrl ? (
                 <div className={video.portrait ? 'bg-black flex justify-center' : 'aspect-video bg-black'}>
                   <video
