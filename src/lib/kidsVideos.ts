@@ -8,10 +8,33 @@ export interface KidsVideo {
   channelUrl: string
   description: string
   ageTag: string
-  embedUrl: string
+  /** YouTube embed. Leave this off when fileUrl is a video hosted with the app. */
+  embedUrl?: string
+  /** Same-origin MP4, for example /videos/grounding-54321.mp4 */
+  fileUrl?: string
+  /** Portrait 9:16 frame. YouTube cards stay 16:9. */
+  portrait?: boolean
+  /** Shown on the card only when set. YouTube entries leave this blank. */
+  duration?: string
+  /** Short safety line under the description. */
+  disclaimer?: string
 }
 
 export const kidsVideos: KidsVideo[] = [
+  {
+    title: '5-4-3-2-1 Grounding',
+    source: 'The Healing Home Approach',
+    channelName: 'The Healing Home Approach',
+    channelUrl: '',
+    description:
+      "A calming game to do together. Notice 5 things you can see, 4 you can feel, 3 you can hear, 2 you can smell, and 1 you can taste (or one kind thing to say to yourself). It's okay to skip any step.",
+    ageTag: 'All ages',
+    duration: '90 seconds',
+    disclaimer:
+      'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
+    fileUrl: '/videos/grounding-54321.mp4',
+    portrait: true,
+  },
   {
     title: 'Belly Breathing',
     source: 'Sesame Street (Sesame Workshop)',

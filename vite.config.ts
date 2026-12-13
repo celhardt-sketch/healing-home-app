@@ -49,6 +49,11 @@ export default defineConfig({
         // Precache ALL built assets (JS, CSS, HTML, images, fonts)
         // This ensures the entire app shell + all page content loads offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff,ttf}'],
+        // Self-hosted MP4s (public/videos) are large and need byte-range
+        // requests so the player can start and seek. Leave them out of the
+        // precache, and do not add a runtime cache for them. A cached copy
+        // would break playback.
+        globIgnores: ['**/*.{mp4,webm,mov,m4v}'],
         // Force new service worker to activate immediately on deploy
         skipWaiting: true,
         clientsClaim: true,
@@ -118,7 +123,7 @@ export default defineConfig({
         // real static files (e.g. /printables/*.pdf). Without the file-extension
         // denylist, the SW would answer a PDF download with index.html.
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/printables\//, /\.[a-zA-Z0-9]+$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/printables\//, /^\/videos\//, /\.[a-zA-Z0-9]+$/],
       },
     }),
   ],
