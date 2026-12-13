@@ -89,4 +89,19 @@ export const kidsVideos: KidsVideo[] = [
     portrait: true,
     slug: 'five-finger-breathing-together',
   },
+  {
+    title: 'Squeeze and Let Go',
+    source: 'The Healing Home Approach',
+    channelName: 'The Healing Home Approach',
+    channelUrl: '',
+    description:
+      'A playful practice to do together: lemon hands, turtle shoulders, a silly face, a puppy tummy, and mud toes. Every squeeze is only a little one, and then we let go. You can skip any part, keep your eyes open, or stop, wiggle, and look around if anything feels uncomfortable. Whatever you notice is okay.',
+    ageTag: 'All ages',
+    duration: '2 min 3 sec',
+    disclaimer:
+      'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
+    fileUrl: '/videos/squeeze-and-let-go.mp4',
+    poster: '/videos/squeeze-and-let-go-poster.jpg',
+    portrait: true,
+  },
 ]
