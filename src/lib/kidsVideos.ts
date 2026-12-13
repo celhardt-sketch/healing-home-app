@@ -11,6 +11,8 @@ export interface KidsVideo {
   embedUrl?: string
   /** Same-origin MP4, for example /videos/grounding-54321.mp4 */
   fileUrl?: string
+  /** Cover shown before play. A still from the opening title. */
+  poster?: string
   /** Portrait 9:16 frame. YouTube cards stay 16:9. */
   portrait?: boolean
   /** Shown on the card only when set. YouTube entries leave this blank. */
@@ -37,6 +39,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/grounding-54321.mp4',
+    poster: '/videos/grounding-54321-poster.jpg',
     portrait: true,
   },
   {
@@ -51,6 +54,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/body-scan.mp4',
+    poster: '/videos/body-scan-poster.jpg',
     portrait: true,
     slug: 'body-scan-together',
   },
@@ -66,6 +70,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/box-breathing.mp4',
+    poster: '/videos/box-breathing-poster.jpg',
     portrait: true,
   },
   {
@@ -80,6 +85,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/five-finger-breathing.mp4',
+    poster: '/videos/five-finger-breathing-poster.jpg',
     portrait: true,
     slug: 'five-finger-breathing-together',
   },

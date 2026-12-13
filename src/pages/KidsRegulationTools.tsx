@@ -93,6 +93,7 @@ export default function KidsRegulationTools() {
                     controls
                     playsInline
                     preload="metadata"
+                    poster={video.poster}
                     src={video.fileUrl}
                     title={`Play ${video.title} video`}
                     className={
