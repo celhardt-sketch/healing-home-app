@@ -57,6 +57,36 @@ export const kidsVideos: KidsVideo[] = [
     slug: 'body-scan-together',
   },
   {
+    title: 'Box Breathing',
+    source: 'The Healing Home Approach',
+    channelName: 'The Healing Home Approach',
+    channelUrl: '',
+    description:
+      'Trace a square together with a slow count of four: breathe in, hold, breathe out, hold. Holds are only if you like. You can skip any part, and whatever you notice is okay.',
+    ageTag: 'All ages',
+    duration: '2 min 48 sec',
+    disclaimer:
+      'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
+    fileUrl: '/videos/box-breathing.mp4',
+    portrait: true,
+  },
+  {
+    title: 'Five-Finger Breathing',
+    source: 'The Healing Home Approach',
+    channelName: 'The Healing Home Approach',
+    channelUrl: '',
+    description:
+      'Hold one hand up like a star and trace it together. Slide up a finger as you breathe in, and down as you breathe out. You can skip any part, and whatever you notice is okay.',
+    ageTag: 'All ages',
+    duration: '3 min 17 sec',
+    disclaimer:
+      'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
+    fileUrl: '/videos/five-finger-breathing.mp4',
+    portrait: true,
+    // The CHOC YouTube video is also titled Five-Finger Breathing.
+    slug: 'five-finger-breathing-together',
+  },
+  {
     title: 'Belly Breathing',
     source: 'Sesame Street (Sesame Workshop)',
     channelName: 'Sesame Street',
