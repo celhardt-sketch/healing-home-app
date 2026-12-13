@@ -1,6 +1,5 @@
-// Kid-facing regulation videos. Third-party videos can be removed or renamed by
-// their owners. Channel names and URLs come from YouTube oEmbed author_name
-// and author_url. Last verified: 2026-12-04.
+// Kid-facing regulation videos that ship with the app. Extra videos can still
+// be added in Admin.
 export interface KidsVideo {
   title: string
   source: string
@@ -12,6 +11,8 @@ export interface KidsVideo {
   embedUrl?: string
   /** Same-origin MP4, for example /videos/grounding-54321.mp4 */
   fileUrl?: string
+  /** Cover shown before play. A still from the opening title. */
+  poster?: string
   /** Portrait 9:16 frame. YouTube cards stay 16:9. */
   portrait?: boolean
   /** Shown on the card only when set. YouTube entries leave this blank. */
@@ -38,6 +39,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/grounding-54321.mp4',
+    poster: '/videos/grounding-54321-poster.jpg',
     portrait: true,
   },
   {
@@ -52,8 +54,8 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/body-scan.mp4',
+    poster: '/videos/body-scan-poster.jpg',
     portrait: true,
-    // The Smiling Mind YouTube video is also titled Body Scan.
     slug: 'body-scan-together',
   },
   {
@@ -68,6 +70,7 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/box-breathing.mp4',
+    poster: '/videos/box-breathing-poster.jpg',
     portrait: true,
   },
   {
@@ -82,62 +85,8 @@ export const kidsVideos: KidsVideo[] = [
     disclaimer:
       'Educational only, not therapy or a therapeutic relationship. In crisis, call or text 988. In an emergency, call 911.',
     fileUrl: '/videos/five-finger-breathing.mp4',
+    poster: '/videos/five-finger-breathing-poster.jpg',
     portrait: true,
-    // The CHOC YouTube video is also titled Five-Finger Breathing.
     slug: 'five-finger-breathing-together',
-  },
-  {
-    title: 'Belly Breathing',
-    source: 'Sesame Street (Sesame Workshop)',
-    channelName: 'Sesame Street',
-    channelUrl: 'https://www.youtube.com/@SesameStreet',
-    description: 'Elmo, Common & Colbie Caillat sing "Belly Breathe" — deep breathing to calm big feelings.',
-    ageTag: 'Ages 3\u20137',
-    embedUrl: 'https://www.youtube.com/embed/_mZbzDOpylA',
-  },
-  {
-    title: 'Melting (Guided Calm-Down)',
-    source: 'GoNoodle',
-    channelName: 'GoNoodle | Get Moving',
-    channelUrl: 'https://www.youtube.com/@GoNoodle',
-    description: 'A guided relaxation to "melt" away the frozen, angry, or scared feeling.',
-    ageTag: 'Ages 5\u201310',
-    embedUrl: 'https://www.youtube.com/embed/fTzXFPh6CPI',
-  },
-  {
-    title: 'Be the Pond (Mindfulness)',
-    source: 'Cosmic Kids Zen Den',
-    channelName: 'Cosmic Kids Yoga',
-    channelUrl: 'https://www.youtube.com/@CosmicKidsYoga',
-    description: 'Teaches noticing feelings without being swept up by them.',
-    ageTag: 'Ages 5\u201310',
-    embedUrl: 'https://www.youtube.com/embed/wf5K3pP2IUQ',
-  },
-  {
-    title: 'Body Scan',
-    source: 'Smiling Mind (mental-health nonprofit)',
-    channelName: 'Smiling Mind',
-    channelUrl: 'https://www.youtube.com/@SmilingMindTV',
-    description: 'A guided head-to-toe body scan to release tension.',
-    ageTag: 'Ages 7+',
-    embedUrl: 'https://www.youtube.com/embed/VxYC_UcQ0PI',
-  },
-  {
-    title: '5-4-3-2-1 Senses Grounding',
-    source: 'The Partnership in Education, Duquesne University (NIH-funded)',
-    channelName: 'The Partnership In Education',
-    channelUrl: 'https://www.youtube.com/@ThePartnershipinEducation',
-    description: 'The five-senses grounding technique to come back to the present moment.',
-    ageTag: 'Ages 7+',
-    embedUrl: 'https://www.youtube.com/embed/30VMIEmA114',
-  },
-  {
-    title: 'Five-Finger Breathing',
-    source: "CHOC Children's (Children's Hospital of Orange County)",
-    channelName: "Rady Children's Health - Orange County",
-    channelUrl: 'https://www.youtube.com/@radychildrens_oc',
-    description: 'Trace your hand while breathing — a self-contained tool needing only your hands.',
-    ageTag: 'Ages 4+',
-    embedUrl: 'https://www.youtube.com/embed/67JDaNcX3gE',
   },
 ]

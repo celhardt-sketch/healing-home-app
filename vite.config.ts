@@ -50,10 +50,10 @@ export default defineConfig({
         // This ensures the entire app shell + all page content loads offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff,ttf}'],
         // Self-hosted MP4s (public/videos) are large and need byte-range
-        // requests so the player can start and seek. Leave them out of the
-        // precache, and do not add a runtime cache for them. A cached copy
-        // would break playback.
-        globIgnores: ['**/*.{mp4,webm,mov,m4v}'],
+        // requests so the player can start and seek. Leave them, and their
+        // cover images, out of the precache. A cached video would break
+        // playback. Cover images stay ordinary files under /videos/.
+        globIgnores: ['**/*.{mp4,webm,mov,m4v}', '**/videos/**/*.{jpg,jpeg,webp}'],
         // Force new service worker to activate immediately on deploy
         skipWaiting: true,
         clientsClaim: true,
